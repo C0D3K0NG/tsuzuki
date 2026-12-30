@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tsuzuki: anime log and manga reader",
   "short_name": "Tsuzuki",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Records what you watch on Crunchyroll and gives you one place to read manga.",
   "icons": {
     "128": "icon.png"

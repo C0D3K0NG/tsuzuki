@@ -8,6 +8,10 @@ A Chrome extension that records what you watch on Crunchyroll and gives you one 
 2. Click **Load unpacked** and choose this folder.
 3. Click the Tsuzuki icon to open your library.
 
+## Looks
+
+**Look** in the top bar switches between two styles. Light is a Japanese woodblock print; dark is a 90s anime evening. "Match system" follows Windows. The reader stays plain so the pages stand out. Artwork is drawn in `library.html`, and the fonts in `fonts/` are bundled under the SIL Open Font License.
+
 ## Add a manga site
 
 Double-click `Add manga site.cmd` (Windows, needs Python). Fill in the form and it updates `sites.json`, commits it, and optionally pushes to GitHub. Tsuzuki shows the new site when you switch back to it.

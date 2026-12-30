@@ -81,6 +81,7 @@ function showTab(tab) {
   for (const t of TABS) $(t).hidden = t !== tab;
   for (const b of document.querySelectorAll('[data-go]')) b.toggleAttribute('aria-current', b.dataset.go === tab);
   history.replaceState(null, '', `#${tab}`);
+  paintScene();
   if (tab === 'discover' && !$('results').children.length) discover();
   if (tab === 'sources') renderPepper();
 }
@@ -95,6 +96,24 @@ function chips(box, options, pick) {
     b.setAttribute('aria-pressed', i === 0);
     return b;
   }));
+}
+
+/* ---------- banner ---------- */
+// Each tab's words over the artwork. Anime and My manga swap theirs for
+// whatever is unfinished: [title, text, button].
+const SCENES = {
+  anime: ['Your anime log', 'Every episode you watch on Crunchyroll, saved with the place you stopped.'],
+  library: ['Your manga shelf', 'Chapter counts, official links and your own files.'],
+  discover: ['Find your next manga', 'Search by title, or let Tsuzuki pick one for you.'],
+  sources: ['Read for free', 'Official sites, and one comic you can read right here.'],
+};
+const unfinished = {};
+function paintScene() {
+  const tab = document.body.dataset.tab;
+  const [title, text, action] = unfinished[tab] || unfinished[`${tab}List`] || SCENES[tab];
+  $('scene-title').textContent = title;
+  $('scene-text').textContent = text;
+  $('scene-go').replaceChildren(...(action ? [action] : []));
 }
 
 /* ---------- anime ---------- */
@@ -113,6 +132,10 @@ async function renderAnime() {
   const hours = eps.reduce((sum, e) => sum + (e.done ? e.dur : e.pos), 0) / 3600;
   $('stats').hidden = $('anime-tools').hidden = !eps.length;
   $('stats').replaceChildren(h('b', {}, String(done)), ` finished, `, h('b', {}, hours.toFixed(1)), ` hours, `, h('b', {}, String(shows.size)), shows.size === 1 ? ' show' : ' shows');
+
+  const now = eps.filter(e => !e.done).sort((a, b) => b.updated - a.updated)[0];
+  unfinished.anime = now && ['Continue watching', `${now.series}, ${epLabel(now)}`, link('Continue episode', now.url, 'btn main')];
+  paintScene();
 
   const wanted = $('anime-filter').value.trim().toLowerCase();
   const list = [...shows.values()]
@@ -273,6 +296,10 @@ $('list-sort').onchange = () => renderReading();
 
 async function renderReading() {
   const all = await load('manga:');
+  const now = all.filter(m => listOf(m) === 'reading').sort((a, b) => b.updated - a.updated)[0];
+  unfinished.libraryList = now && ['Continue reading', `${now.title}, chapter ${Math.floor(now.chapter) + 1}`,
+    now.links[0] ? link(`Open ${now.links[0].site}`, now.links[0].url, 'btn main') : button('Details', () => showDetail(now), 'main')];
+  paintScene();
   const by = { updated: (a, b) => b.updated - a.updated, title: (a, b) => number.compare(a.title, b.title), score: (a, b) => (b.score || 0) - (a.score || 0) }[$('list-sort').value];
   const list = all.filter(m => listFilter === 'all' || listOf(m) === listFilter).sort(by);
   $('reading').replaceChildren(...(list.length ? list.map(savedCard)
@@ -436,16 +463,22 @@ async function renderShelves() {
         }, 'quiet'))));
   }) : [empty('Drop CBZ or ZIP files here, or use the buttons. Files stay on this computer.')]));
 
+  let last;
   const going = Object.entries(all)
     .filter(([k, m]) => k.startsWith('mark:') && m.page > 0 && !m.done && m.total)
     .sort(([, a], [, b]) => b.updated - a.updated)
     .map(([k, m]) => {
       const id = k.slice(5);
       const pc = /^pc:([a-z]+):(ep\d+_.+)$/.exec(id);
-      if (pc) return poster(pepper.cover({ name: pc[2] }, pc[1]), m.title, m, () => readPepper(pc[2], pc[1]));
-      const book = books.find(b => b.id === id);
-      return book && poster(covers.get(id), book.title, m, () => readBook(book, books));
+      const book = !pc && books.find(b => b.id === id);
+      if (!pc && !book) return null;
+      const title = pc ? m.title : book.title;
+      const open = pc ? () => readPepper(pc[2], pc[1]) : () => readBook(book, books);
+      last ||= ['Continue reading', `${title}, page ${m.page + 1} of ${m.total}`, button('Keep reading', () => Promise.resolve(open()).catch(e => toast(e.message)), 'main')];
+      return poster(pc ? pepper.cover({ name: pc[2] }, pc[1]) : covers.get(id), title, m, open);
     }).filter(Boolean).slice(0, 12);
+  unfinished.library = last;
+  paintScene();
   $('continue-wrap').hidden = !going.length;
   $('continue').replaceChildren(...going);
   old.forEach(URL.revokeObjectURL);
@@ -619,7 +652,7 @@ function showMatch(eps, match) {
 for (const name of ['theme', 'ink']) $('look').elements[name].value = document.documentElement.dataset[name];
 $('look').onchange = ({ target: { name, value } }) => {
   localStorage.setItem(name, value);
-  morph(() => { document.documentElement.dataset[name] = value; }, 'fade');
+  morph(paintLook, 'fade');
 };
 
 /* ---------- backup ---------- */
