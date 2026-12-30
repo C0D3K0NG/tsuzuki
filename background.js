@@ -1,7 +1,8 @@
 // Toolbar button opens the library, reusing its tab if it is already open.
 chrome.action.onClicked.addListener(async () => {
   const url = chrome.runtime.getURL('library.html');
-  const [ctx] = await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [url] });
+  const open = await chrome.runtime.getContexts({ contextTypes: ['TAB'] });
+  const ctx = open.find(c => c.documentUrl?.startsWith(url));
   if (ctx) chrome.tabs.update(ctx.tabId, { active: true });
   else chrome.tabs.create({ url });
 });

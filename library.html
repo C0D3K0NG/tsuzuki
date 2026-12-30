@@ -12,7 +12,9 @@
   <h1><span lang="ja" aria-hidden="true">続き</span> Tsuzuki</h1>
   <nav aria-label="Sections">
     <button data-go="anime">Anime</button>
-    <button data-go="manga">Manga</button>
+    <button data-go="library">My manga</button>
+    <button data-go="discover">Discover</button>
+    <button data-go="sources">Free sites</button>
   </nav>
   <div class="tools">
     <button class="quiet" id="export">Back up</button>
@@ -29,20 +31,26 @@
   <div id="shows" class="shows"></div>
 </main>
 
-<main id="manga" class="tab" hidden>
-  <form class="row head" id="search-form">
-    <input type="search" id="search" placeholder="Search any manga" aria-label="Search any manga">
-    <button class="main">Search</button>
-  </form>
-  <section id="results-wrap" hidden>
-    <div class="row between"><h2 id="results-title"></h2><button class="quiet" id="results-close">Close results</button></div>
-    <div id="results" class="grid"></div>
+<main id="library" class="tab" hidden>
+  <section id="continue-wrap" hidden>
+    <h2>Continue reading</h2>
+    <div id="continue" class="rail"></div>
   </section>
   <section>
-    <h2>Reading list</h2>
+    <div class="row between">
+      <h2>Reading list</h2>
+      <div class="row">
+        <div class="chips" id="status-chips" role="group" aria-label="Show"></div>
+        <select id="list-sort" aria-label="Sort reading list">
+          <option value="updated">Recently updated</option>
+          <option value="title">Title</option>
+          <option value="score">Rating</option>
+        </select>
+      </div>
+    </div>
     <div id="reading" class="grid"></div>
   </section>
-  <section>
+  <section id="drop">
     <div class="row between">
       <h2>Your files</h2>
       <div class="row">
@@ -54,21 +62,91 @@
     </div>
     <div id="books" class="grid"></div>
   </section>
-  <section>
-    <h2>Trending with free official chapters</h2>
-    <div id="trending" class="grid"></div>
-  </section>
-  <p class="note">Manga details come from AniList. Free chapters change by title and country, and are decided by each publisher.</p>
 </main>
+
+<main id="discover" class="tab" hidden>
+  <form class="row head" id="search-form">
+    <input type="search" id="search" placeholder="Search any manga" aria-label="Search any manga">
+    <select id="f-site" aria-label="Where to read"></select>
+    <select id="f-genre" aria-label="Genre"><option value="">All genres</option></select>
+    <select id="f-sort" aria-label="Sort">
+      <option value="TRENDING_DESC">Trending</option>
+      <option value="POPULARITY_DESC">Most popular</option>
+      <option value="SCORE_DESC">Highest rated</option>
+      <option value="START_DATE_DESC">Newest</option>
+    </select>
+    <button class="main">Search</button>
+  </form>
+  <section>
+    <h2 id="results-title"></h2>
+    <div id="results" class="grid"></div>
+    <p class="more"><button id="more" hidden>Load more</button></p>
+  </section>
+  <p class="note">Manga details come from AniList. Each publisher decides which chapters are free, and it can change by country.</p>
+</main>
+
+<main id="sources" class="tab" hidden>
+  <form class="row head" id="find-form">
+    <input type="search" id="find" placeholder="Title to look for on free sites" aria-label="Title to look for on free sites">
+    <button class="main">Find links</button>
+  </form>
+  <div id="find-links" class="links find" hidden></div>
+  <section>
+    <div class="row between">
+      <h2>Free and official manga sites</h2>
+      <div class="chips" id="source-chips" role="group" aria-label="Show"></div>
+    </div>
+    <div id="source-list" class="grid"></div>
+  </section>
+  <section>
+    <div class="row between">
+      <h2>Read here: Pepper&amp;Carrot</h2>
+      <select id="pc-lang" aria-label="Comic language"></select>
+    </div>
+    <p class="note">By <a href="https://www.peppercarrot.com/" target="_blank" rel="noreferrer">David Revoy</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. A complete, free fantasy comic about a young witch and her cat.</p>
+    <div id="pepper" class="posters"></div>
+  </section>
+</main>
+
+<dialog id="detail" aria-labelledby="d-title"></dialog>
 
 <div id="reader" hidden tabindex="-1" role="dialog" aria-label="Manga reader">
   <div class="bar">
-    <button id="r-close">Back to library</button>
+    <button id="r-close">Back</button>
     <strong id="r-title"></strong>
-    <button id="r-mode"></button>
-    <button id="r-dir"></button>
+    <button id="r-auto" hidden>Auto-scroll</button>
+    <span class="zoom" data-for="paged"><button id="r-out" aria-label="Zoom out">−</button><button id="r-zoom" title="Reset zoom">100%</button><button id="r-in" aria-label="Zoom in">+</button></span>
+    <button id="r-mark" aria-pressed="false">Bookmark</button>
+    <button aria-controls="r-grid" aria-expanded="false">Pages</button>
+    <button aria-controls="r-settings" aria-expanded="false">Settings</button>
+    <button id="r-full">Full screen</button>
   </div>
-  <div id="r-stage"></div>
+  <div class="mid">
+    <div id="r-stage"></div>
+    <p id="r-wait" role="status">Loading page…</p>
+    <form id="r-settings" hidden>
+      <label>Layout <select name="layout"><option value="single">One page</option><option value="double">Two pages</option><option value="scroll">Long strip</option></select></label>
+      <label data-for="paged">Direction <select name="rtl"><option value="true">Right to left</option><option value="false">Left to right</option></select></label>
+      <label data-for="paged">Fit <select name="fit"><option value="page">Whole page</option><option value="width">Page width</option></select></label>
+      <label data-for="scroll">Strip width <input type="range" name="strip" min="30" max="100" step="5"></label>
+      <label>Background <select name="bg"><option value="black">Black</option><option value="grey">Grey</option><option value="paper">Paper</option><option value="white">White</option></select></label>
+      <label>Brightness <input type="range" name="bright" min="30" max="110" step="5"></label>
+      <label>Warmth <input type="range" name="warm" min="0" max="60" step="5"></label>
+      <dl>
+        <div><dt>Turn page</dt><dd>← → or Space</dd></div>
+        <div><dt>Hide controls</dt><dd>H or click the middle</dd></div>
+        <div><dt>Two pages</dt><dd>D</dd></div>
+        <div><dt>Bookmark, pages</dt><dd>B, G</dd></div>
+        <div><dt>Zoom</dt><dd>+ − 0 or Ctrl+wheel</dd></div>
+        <div><dt>Auto-scroll</dt><dd>A in long strip</dd></div>
+        <div><dt>Full screen</dt><dd>F</dd></div>
+      </dl>
+    </form>
+    <div id="r-grid" hidden>
+      <label><input type="checkbox" id="r-only"> Bookmarks only</label>
+      <div id="r-pages"></div>
+    </div>
+  </div>
   <div class="bar foot">
     <input type="range" id="r-range" min="1" value="1" aria-label="Page">
     <span id="r-count"></span>
