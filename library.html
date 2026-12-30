@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="library.css">
 </head>
 <body data-tab="anime">
+<div id="ambient" aria-hidden="true"><i style="--x:2%;--y:9%;--d:24s;--w:-3s;--s:1"></i><i style="--x:9%;--y:46%;--d:31s;--w:-19s;--s:0.7"></i><i style="--x:17%;--y:83%;--d:27s;--w:-11s;--s:1.2"></i><i style="--x:26%;--y:28%;--d:35s;--w:-28s;--s:0.8"></i><i style="--x:35%;--y:65%;--d:23s;--w:-7s;--s:1"></i><i style="--x:44%;--y:10%;--d:33s;--w:-22s;--s:0.65"></i><i style="--x:53%;--y:47%;--d:28s;--w:-15s;--s:1.1"></i><i style="--x:62%;--y:84%;--d:37s;--w:-5s;--s:0.8"></i><i style="--x:71%;--y:29%;--d:25s;--w:-20s;--s:1"></i><i style="--x:80%;--y:66%;--d:32s;--w:-9s;--s:1.25"></i><i style="--x:89%;--y:11%;--d:29s;--w:-25s;--s:0.75"></i><i style="--x:96%;--y:48%;--d:26s;--w:-14s;--s:1"></i></div>
 <header class="top">
   <h1><span lang="ja" aria-hidden="true">続き</span> Tsuzuki</h1>
   <nav aria-label="Sections">
@@ -26,22 +27,49 @@
   </div>
 </header>
 <form id="look" popover>
-  <fieldset><legend>Theme</legend>
+  <fieldset class="modes"><legend>Mode</legend>
     <label><input type="radio" name="theme" value="auto"> Match system</label>
-    <label><input type="radio" name="theme" value="light"> Light: woodblock wave</label>
-    <label><input type="radio" name="theme" value="dark"> Dark: 90s anime dusk</label>
+    <label><input type="radio" name="theme" value="light"> Light</label>
+    <label><input type="radio" name="theme" value="dark"> Dark</label>
   </fieldset>
-  <fieldset class="inks"><legend>Ink</legend>
-    <label data-ink="red"><input type="radio" name="ink" value="red"> Red</label>
-    <label data-ink="blue"><input type="radio" name="ink" value="blue"> Blue</label>
-    <label data-ink="green"><input type="radio" name="ink" value="green"> Green</label>
-    <label data-ink="violet"><input type="radio" name="ink" value="violet"> Violet</label>
-    <label data-ink="orange"><input type="radio" name="ink" value="orange"> Orange</label>
+  <fieldset data-group="light"><legend>Light looks</legend>
+    <div class="tiles">
+      <label class="tile" data-art="wood"><input type="radio" name="art-light" value="wood">Woodblock wave</label>
+      <label class="tile" data-art="manga"><input type="radio" name="art-light" value="manga">Manga page</label>
+      <label class="tile" data-art="riso"><input type="radio" name="art-light" value="riso">Riso print</label>
+      <label class="tile" data-art="sumi"><input type="radio" name="art-light" value="sumi">Ink and seal</label>
+      <label class="tile" data-art="pop"><input type="radio" name="art-light" value="pop">Sticker pop</label>
+      <label class="tile" data-art="shojo"><input type="radio" name="art-light" value="shojo">Shojo bloom</label>
+    </div>
   </fieldset>
+  <fieldset data-group="dark"><legend>Dark looks</legend>
+    <div class="tiles">
+      <label class="tile" data-art="dusk"><input type="radio" name="art-dark" value="dusk">90s anime dusk</label>
+      <label class="tile" data-art="pixel"><input type="radio" name="art-dark" value="pixel">Pixel RPG</label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Ink</legend>
+    <div class="inks">
+      <label data-ink="own"><input type="radio" name="ink" value="own"> Style’s own</label>
+      <label data-ink="red"><input type="radio" name="ink" value="red"> Red</label>
+      <label data-ink="blue"><input type="radio" name="ink" value="blue"> Blue</label>
+      <label data-ink="green"><input type="radio" name="ink" value="green"> Green</label>
+      <label data-ink="violet"><input type="radio" name="ink" value="violet"> Violet</label>
+      <label data-ink="orange"><input type="radio" name="ink" value="orange"> Orange</label>
+      <label data-ink="custom"><input type="radio" name="ink" value="custom"> My colour</label>
+      <input type="color" name="custom" aria-label="Pick my colour">
+    </div>
+    <p class="meta">Your colour is made darker or lighter if it would be hard to read.</p>
+  </fieldset>
+  <label class="pick">Banner and movement <select name="banner"><option value="moving">Moving</option><option value="still">Still</option><option value="hidden">No banner, still</option></select></label>
+  <label class="pick">Lettering <select name="type"><option value="style">Match the style</option><option value="plain">Plain and easy to read</option></select></label>
+  <button type="reset">Reset look</button>
 </form>
 
+<div id="stale" role="alert" hidden><p>Tsuzuki was updated. Reload it to finish, or some buttons will not work. This tab will close; open Tsuzuki again from the toolbar.</p><button type="button" class="main">Reload Tsuzuki</button></div>
+
 <section class="scene" aria-labelledby="scene-title">
-  <svg class="art wood" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <svg class="art art-wood" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <rect width="1600" height="400" class="w-sky"/><rect width="1600" height="46" fill="#1d3f66"/><rect y="46" width="1600" height="22" fill="#5d86a3"/><rect y="68" width="1600" height="14" fill="#a9bdb8"/>
     <circle class="sun" cx="1330" cy="165" r="78" fill="#c8432b"/>
     <path d="M620 128h210a12 12 0 0 1 0 24H700a12 12 0 0 0 0 24h180M1430 236h170M1390 260h210" fill="none" stroke="#fbf4e2" stroke-width="10" stroke-linecap="round"/>
@@ -51,7 +79,7 @@
     <g class="swell b"><path d="M-160 350q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24V460H-160Z" fill="#2f628c" stroke="#16304e" stroke-width="4"/></g>
     <g class="swell c"><path d="M-160 396q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24q44 -92 116 -68 q-52 8 -40 44 q16 24 84 24V460H-160Z" fill="#1d3f66" stroke="#fbf4e2" stroke-width="4"/></g>
   </svg>
-  <svg class="art dusk" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <svg class="art art-dusk" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <rect width="1600" height="400" fill="#2c2350"/><rect y="70" width="1600" height="90" fill="#54305f"/><rect y="160" width="1600" height="70" fill="#8f4263"/><rect y="230" width="1600" height="60" fill="#b34d58"/><rect y="290" width="1600" height="110" fill="#f3a25c"/>
     <path d="M900 130h260v14H960v12h-90v-14h30ZM1360 190h240v14h-180v12h-90v-14h30Z" fill="#c65b5f"/>
     <circle class="sun" cx="1130" cy="250" r="92" fill="#ffe3a1"/>
@@ -61,6 +89,36 @@
     <path d="M0 400V374h180v-22h120v30h220v-16h150v20h260v-60h112v48h190V262h120v124h80v-52h168v66Z" fill="#1a1433"/>
     <path d="M1266 276h9v12h-9ZM1326 276h9v12h-9ZM1286 300h9v12h-9ZM1246 324h9v12h-9ZM1306 324h9v12h-9ZM1266 348h9v12h-9ZM1326 348h9v12h-9ZM1286 372h9v12h-9ZM966 340h9v12h-9ZM986 364h9v12h-9ZM1486 348h9v12h-9ZM1506 372h9v12h-9Z" fill="#ffd28a"/>
     <path d="M1420 400V44M1366 84h108M1378 118h84" fill="none" stroke="#120d26" stroke-width="10"/><path d="M600 0Q1080 130 1372 82M1468 82Q1530 92 1600 66M520 0Q1040 172 1384 116M1456 116Q1530 126 1600 100" fill="none" stroke="#120d26" stroke-width="3"/>
+  </svg>
+  <svg class="art art-manga" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M1320 200L2630 187 2630 213ZM1356 212L2628 257 2623 304ZM1322 221L2620 327 2605 395ZM1355 237L2598 422 2587 458ZM1319 242L2575 490 2551 546ZM1349 262L2533 582 2520 607ZM1312 263L2495 647 2467 690ZM1337 286L2452 710 2404 770ZM1300 284L2384 793 2355 823ZM1320 309L2328 850 2277 896ZM1284 303L2242 925 2217 944ZM1298 330L2174 975 2126 1008ZM1263 320L2102 1022 2027 1065ZM1271 349L1996 1082 1954 1103ZM1239 336L1915 1120 1845 1150ZM1241 365L1797 1167 1765 1179ZM1211 349L1709 1196 1647 1214ZM1206 378L1618 1221 1526 1242ZM1180 359L1489 1249 1439 1257ZM1159 337L1394 1263 1313 1272ZM1147 365L1260 1276 1224 1278ZM1130 342L1163 1280 1097 1280ZM1113 368L1066 1279 970 1274ZM1100 343L932 1271 881 1265ZM1077 367L836 1259 757 1246ZM1070 341L705 1236 671 1228ZM1042 362L613 1214 551 1196ZM1039 336L523 1188 436 1158ZM1007 353L402 1144 358 1126ZM1010 327L319 1108 252 1076ZM974 341L209 1052 181 1036ZM982 315L134 1008 86 975ZM944 324L64 960 -2 909ZM957 299L-27 888 -58 859ZM917 305L-86 832 -132 784ZM935 281L-160 751 -178 729ZM957 260L-207 690 -235 647ZM917 260L-248 627 -283 562ZM943 242L-296 536 -311 501ZM903 237L-323 469 -341 412ZM932 221L-350 374 -356 348ZM894 213L-363 304 -368 257ZM926 200L-369 235 -369 165ZM890 187L-367 138 -364 101ZM924 178L-359 68 -347 10ZM891 161L-336 -28 -328 -53ZM927 155L-313 -96 -293 -141ZM898 135L-283 -162 -248 -227ZM935 133L-232 -252 -210 -285ZM911 109L-189 -315 -148 -365ZM948 111L-119 -398 -99 -419ZM929 85L-63 -455 -22 -492ZM966 90L-2 -509 64 -560ZM1000 99L91 -579 129 -604ZM988 72L163 -626 227 -662ZM1020 84L270 -685 300 -700ZM1014 55L352 -723 409 -747ZM1044 71L436 -758 523 -788ZM1044 42L558 -798 606 -812ZM1070 60L649 -823 727 -840ZM1077 32L779 -850 814 -856ZM1099 53L874 -864 939 -871ZM1112 25L970 -874 1066 -879ZM1130 48L1105 -880 1155 -880ZM1149 22L1202 -879 1282 -874ZM1162 47L1336 -870 1371 -866ZM1186 23L1432 -858 1496 -847ZM1195 49L1526 -842 1618 -821ZM1224 28L1654 -812 1702 -798ZM1227 55L1744 -785 1817 -760ZM1225 82L1864 -742 1896 -729ZM1258 65L1948 -706 2002 -679ZM1251 91L2027 -665 2102 -622ZM1287 78L2131 -604 2169 -579ZM1275 103L2202 -556 2257 -513ZM1314 95L2291 -483 2314 -463ZM1297 118L2350 -428 2388 -389ZM1337 114L2404 -370 2452 -310ZM1316 136L2470 -285 2492 -252ZM1356 136L2511 -222 2541 -167ZM1331 155L2558 -131 2569 -106ZM1371 160L2585 -63 2599 -17ZM1342 177L2605 5 2620 73ZM1380 186L2624 101 2627 138Z" fill="#111"/><g transform="translate(1130 262) rotate(-7)"><g class="boom" font-family="Reggae One" font-size="170" text-anchor="middle" paint-order="stroke" stroke-linejoin="round"><g class="on-anime"><text fill="#fff" stroke="#111" stroke-width="30">ドーン！</text><text fill="var(--accent)" stroke="#fff" stroke-width="12">ドーン！</text></g><g class="on-library"><text fill="#fff" stroke="#111" stroke-width="30">ペラッ</text><text fill="var(--accent)" stroke="#fff" stroke-width="12">ペラッ</text></g><g class="on-discover"><text fill="#fff" stroke="#111" stroke-width="30">ワクワク</text><text fill="var(--accent)" stroke="#fff" stroke-width="12">ワクワク</text></g><g class="on-sources"><text fill="#fff" stroke="#111" stroke-width="30">タダ！</text><text fill="var(--accent)" stroke="#fff" stroke-width="12">タダ！</text></g></g></g>
+  </svg>
+  <svg class="art art-riso" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs><pattern id="tone" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.8" fill="#21201c"/></pattern></defs>
+    <circle class="sun" cx="1120" cy="180" r="150" fill="#e4572e"/><g class="plate-b"><circle cx="1240" cy="240" r="125" fill="#355e8c"/><path d="M700 400 890 190 1010 330 1120 230 1290 400ZM1280 400 1440 210 1600 360V400Z" fill="#355e8c"/></g>
+    <rect x="700" y="210" width="900" height="190" fill="url(#tone)" opacity=".55"/>
+  </svg>
+  <svg class="art art-sumi" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M620 360C760 230 820 270 900 180 950 120 990 140 1040 200 1120 300 1200 230 1600 360Z" fill="#33302b" opacity=".14"/><path d="M820 385C960 290 1050 330 1150 250 1220 200 1270 270 1600 385Z" fill="#33302b" opacity=".3"/>
+    <circle class="sun" cx="1010" cy="96" r="40" fill="var(--accent)"/>
+    <g class="birds" fill="none" stroke="#33302b" stroke-width="4" stroke-linecap="round"><path d="M700 120q14-14 24 0q12-14 26-2M770 92q11-11 19 0q10-11 21-2M800 142q10-10 17 0q9-10 19-2"/></g>
+    <path d="M1420 410C1412 300 1450 210 1432 40M1434 190q60-48 116-40M1432 128q-54-40-108-28M1440 262q-50-24-92-8M1500 156q18-30 46-34" fill="none" stroke="#33302b" stroke-width="9" stroke-linecap="round"/>
+    <g fill="var(--accent)"><circle cx="1550" cy="146" r="8"/><circle cx="1326" cy="98" r="7"/><circle cx="1546" cy="120" r="6"/><circle cx="1348" cy="252" r="7"/><circle cx="1432" cy="38" r="7"/><path class="petal" d="M1380 100q12-12 20 2q-8 12-20-2Z"/></g>
+  </svg>
+  <svg class="art art-pop" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="10" opacity=".28"><circle cx="820" cy="80" r="34"/><path d="M1480 70l50 50m0-50-50 50M760 300q20-30 40 0t40 0 40 0"/><circle cx="1490" cy="310" r="26"/></g>
+    <g class="cat" stroke="#101014" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M1016 200 1024 84 1108 138Q1140 128 1172 138L1256 84 1264 200Q1290 420 1140 430 990 420 1016 200Z" fill="#ffd100"/><path class="ear" d="M1040 116 1046 160 1078 140Z" fill="#ff4d2e" stroke-width="6"/><path class="ear right" d="M1240 116 1234 160 1202 140Z" fill="#ff4d2e" stroke-width="6"/><g class="blush" fill="#ff4d2e" stroke="none"><ellipse cx="1052" cy="270" rx="20" ry="11"/><ellipse cx="1228" cy="270" rx="20" ry="11"/></g><g class="gaze"><g class="eyes" fill="#101014" stroke="none"><ellipse cx="1088" cy="232" rx="15" ry="19"/><ellipse cx="1192" cy="232" rx="15" ry="19"/><g fill="#fff"><circle cx="1093" cy="224" r="5"/><circle cx="1197" cy="224" r="5"/></g></g></g><path class="happy" d="M1068 240q20-28 40 0M1172 240q20-28 40 0" fill="none"/><path d="M1108 274q16 20 32 0 16 20 32 0" fill="none"/><path class="whisk" d="M976 244h54M980 288l52-10" fill="none"/><path class="whisk right" d="M1304 244h-54M1300 288l-52-10" fill="none"/><path d="M1000 400q0-46 34-46t34 46M1212 400q0-46 34-46t34 46" fill="#fff9ef"/></g>
+  </svg>
+  <svg class="art art-shojo" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <g transform="translate(1290 110) scale(3.1)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g transform="translate(1090 250) scale(2.5)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g transform="translate(1480 290) scale(2.5)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g transform="translate(930 110) scale(1.5)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g transform="translate(1530 70) scale(1.3)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#c9b6ee" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g transform="translate(840 320) scale(1.3)"><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(0)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(72)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(144)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(216)"/><path d="M0 0C-26-18-18-50 0-44 18-50 26-18 0 0Z" fill="#f7a8bf" transform="rotate(288)"/><circle r="7" fill="#fff1c9"/></g><g fill="#8a4a78"><path class="star s0" transform="translate(800 170) scale(1.3)" d="M0-22Q3-3 22 0 3 3 0 22-3 3-22 0-3-3 0-22Z"/><path class="star s1" transform="translate(1130 70) scale(1.5)" d="M0-22Q3-3 22 0 3 3 0 22-3 3-22 0-3-3 0-22Z"/><path class="star s2" transform="translate(1300 320) scale(1.4)" d="M0-22Q3-3 22 0 3 3 0 22-3 3-22 0-3-3 0-22Z"/><path class="star s0" transform="translate(990 370) scale(1)" d="M0-22Q3-3 22 0 3 3 0 22-3 3-22 0-3-3 0-22Z"/><path class="star s1" transform="translate(1410 180) scale(1)" d="M0-22Q3-3 22 0 3 3 0 22-3 3-22 0-3-3 0-22Z"/></g><g fill="#f59ab8"><path class="falling f0" d="M880 -20q14-16 26 0q-12 18-26 0Z"/><path class="falling f1" d="M1180 -20q14-16 26 0q-12 18-26 0Z"/><path class="falling f2" d="M1400 -20q14-16 26 0q-12 18-26 0Z"/><path class="falling f3" d="M1000 -20q14-16 26 0q-12 18-26 0Z"/></g>
+  </svg>
+  <svg class="art art-pixel" viewBox="0 0 1600 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <g shape-rendering="crispEdges"><rect width="1600" height="400" fill="#5cb8e6"/><rect y="150" width="1600" height="100" fill="#7fcbee"/><rect y="250" width="1600" height="80" fill="#a8def5"/>
+    <g class="sun"><path d="M1440 50h80v20h20v80h-20v20h-80v-20h-20V70h20Z" fill="#ffd95c"/></g><path class="clouds" d="M760 110h40v-20h60v-20h80v20h40v20h40v30H760ZM1150 80h40v-20h60v-20h80v20h40v20h40v30H1150ZM1330 190h40v-20h60v-20h80v20h40v20h40v30H1330Z" fill="#fff"/>
+    <path d="M620 330v-30h40v-30h40v-30h40v-30h60v30h40v30h40v30h40v30ZM1180 330v-40h40v-40h40v-40h40v-30h80v30h40v40h40v40h40v40Z" fill="#3f8f8a"/>
+    <rect y="328" width="1600" height="16" fill="#3f9d5a"/><path d="M20 328h10v-14h10v14h10v-8h10v8H20ZM210 328h10v-14h10v14h10v-8h10v8H210ZM400 328h10v-14h10v14h10v-8h10v8H400ZM590 328h10v-14h10v14h10v-8h10v8H590ZM780 328h10v-14h10v14h10v-8h10v8H780ZM970 328h10v-14h10v14h10v-8h10v8H970ZM1160 328h10v-14h10v14h10v-8h10v8H1160ZM1350 328h10v-14h10v14h10v-8h10v8H1350ZM1540 328h10v-14h10v14h10v-8h10v8H1540Z" fill="#3f9d5a"/><rect y="344" width="1600" height="56" fill="#8a5a34"/><path d="M30 360h30v10h-30ZM160 376h30v10h-30ZM290 360h30v10h-30ZM420 376h30v10h-30ZM550 360h30v10h-30ZM680 376h30v10h-30ZM810 360h30v10h-30ZM940 376h30v10h-30ZM1070 360h30v10h-30ZM1200 376h30v10h-30ZM1330 360h30v10h-30ZM1460 376h30v10h-30ZM1590 360h30v10h-30Z" fill="#6e4526"/>
+    <g class="coins" fill="#ffd95c" stroke="#8a6100" stroke-width="5"><path d="M960 180h30v40h-30ZM1030 160h30v40h-30ZM1100 180h30v40h-30Z"/></g>
+    <g class="walker"><g transform="translate(0 220)"><path fill="#0b1030" d="M20 0h10v10h-10ZM90 0h10v10h-10ZM20 10h10v10h-10ZM30 10h10v10h-10ZM80 10h10v10h-10ZM90 10h10v10h-10ZM20 20h10v10h-10ZM40 20h10v10h-10ZM50 20h10v10h-10ZM60 20h10v10h-10ZM70 20h10v10h-10ZM90 20h10v10h-10ZM20 30h10v10h-10ZM90 30h10v10h-10ZM20 40h10v10h-10ZM90 40h10v10h-10ZM120 40h10v10h-10ZM130 40h10v10h-10ZM20 50h10v10h-10ZM90 50h10v10h-10ZM110 50h10v10h-10ZM130 50h10v10h-10ZM30 60h10v10h-10ZM80 60h10v10h-10ZM90 60h10v10h-10ZM100 60h10v10h-10ZM110 60h10v10h-10ZM130 60h10v10h-10ZM30 70h10v10h-10ZM120 70h10v10h-10ZM30 80h10v10h-10ZM120 80h10v10h-10ZM30 90h10v10h-10ZM50 90h10v10h-10ZM70 90h10v10h-10ZM80 90h10v10h-10ZM100 90h10v10h-10ZM120 90h10v10h-10ZM30 100h10v10h-10ZM40 100h10v10h-10ZM60 100h10v10h-10ZM70 100h10v10h-10ZM90 100h10v10h-10ZM100 100h10v10h-10ZM120 100h10v10h-10ZM130 100h10v10h-10Z"/><path fill="#fff4d6" d="M30 20h10v10h-10ZM80 20h10v10h-10ZM30 30h10v10h-10ZM40 30h10v10h-10ZM50 30h10v10h-10ZM60 30h10v10h-10ZM70 30h10v10h-10ZM80 30h10v10h-10ZM30 40h10v10h-10ZM50 40h10v10h-10ZM60 40h10v10h-10ZM80 40h10v10h-10ZM30 50h10v10h-10ZM40 50h10v10h-10ZM70 50h10v10h-10ZM80 50h10v10h-10ZM120 50h10v10h-10ZM40 60h10v10h-10ZM50 60h10v10h-10ZM60 60h10v10h-10ZM70 60h10v10h-10ZM120 60h10v10h-10ZM40 70h10v10h-10ZM50 70h10v10h-10ZM60 70h10v10h-10ZM70 70h10v10h-10ZM80 70h10v10h-10ZM90 70h10v10h-10ZM100 70h10v10h-10ZM110 70h10v10h-10ZM40 80h10v10h-10ZM50 80h10v10h-10ZM60 80h10v10h-10ZM70 80h10v10h-10ZM80 80h10v10h-10ZM90 80h10v10h-10ZM100 80h10v10h-10ZM110 80h10v10h-10ZM40 90h10v10h-10ZM60 90h10v10h-10ZM90 90h10v10h-10ZM110 90h10v10h-10Z"/><path fill="#d6336c" d="M40 40h10v10h-10ZM70 40h10v10h-10Z"/><path fill="#ff9db5" d="M50 50h10v10h-10ZM60 50h10v10h-10Z"/></g></g></g>
   </svg>
   <div class="plate"><h2 id="scene-title"></h2><p id="scene-text"></p><div id="scene-go"></div></div>
 </section>

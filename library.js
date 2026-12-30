@@ -588,7 +588,15 @@ async function showMal() {
   }
   if (!box.open) box.showModal();
 }
-$('mal-open').onclick = showMal;
+$('mal-open').onclick = () => {
+  if (!chrome.identity) { // the running copy is older than these files
+    $('stale').hidden = false;
+    scrollTo({ top: 0 });
+    $('stale').querySelector('button').focus();
+    return;
+  }
+  showMal().catch(e => toast(`MyAnimeList could not open: ${e.message}`));
+};
 $('detail').addEventListener('close', () => { delete $('detail').dataset.view; });
 
 // One line per season on a show's card: what it is matched to, or a button.
@@ -648,12 +656,45 @@ function showMatch(eps, match) {
   look();
 }
 
-/* ---------- theme and ink ---------- */
-for (const name of ['theme', 'ink']) $('look').elements[name].value = document.documentElement.dataset[name];
-$('look').onchange = ({ target: { name, value } }) => {
-  localStorage.setItem(name, value);
-  morph(paintLook, 'fade');
+/* ---------- look ---------- */
+function fillLook() {
+  const now = document.documentElement.dataset;
+  const { elements } = $('look');
+  for (const name of ['theme', 'ink', 'banner', 'type']) elements[name].value = now[name];
+  elements.custom.value = document.documentElement.style.getPropertyValue('--picked');
+  elements['art-light'].value = localStorage.getItem('art-light') || 'wood';
+  elements['art-dark'].value = localStorage.getItem('art-dark') || 'dusk';
+}
+function changeLook(values) {
+  for (const [name, value] of Object.entries(values)) localStorage.setItem(name, value);
+  morph(() => { paintLook(); fillLook(); }, 'fade');
+}
+$('look').addEventListener('beforetoggle', fillLook);
+$('look').onchange = ({ target: { name, value } }) => !name.startsWith('art-') && changeLook(
+  name === 'custom' ? { ink: 'custom', custom: value } : { [name]: value });
+// Picking a look also switches to its mode. This listens for clicks because
+// the other mode's look is already ticked, so it would not fire a change.
+$('look').addEventListener('click', ({ target: { name, value } }) => {
+  if (!name?.startsWith('art-')) return;
+  const slot = name.slice(4);
+  changeLook({ [name]: value, ...(slot !== document.documentElement.dataset.slot && { theme: slot }) });
+});
+$('look').onreset = e => {
+  e.preventDefault();
+  for (const key of ['theme', 'art-light', 'art-dark', 'ink', 'custom', 'banner', 'type']) localStorage.removeItem(key);
+  changeLook({});
 };
+$('look').onsubmit = e => e.preventDefault();
+
+/* ---------- updates ---------- */
+// Chrome reads this page from disk straight away but only takes up a new
+// manifest, with its permissions, when the extension is reloaded.
+async function checkVersion() {
+  const { version } = await (await fetch('manifest.json', { cache: 'no-store' })).json();
+  $('stale').hidden = version === chrome.runtime.getManifest().version;
+}
+$('stale').querySelector('button').onclick = () => chrome.runtime.reload();
+checkVersion().catch(() => {});
 
 /* ---------- backup ---------- */
 $('export').onclick = async () => {

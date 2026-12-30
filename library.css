@@ -1,5 +1,5 @@
-/* Two looks share this file. look.js sets data-art on <html>:
-   wood = light, an ukiyo-e woodblock print; dusk = dark, a 90s anime evening. */
+/* Eight styles share this file. look.js sets data-art on <html>, and each
+   style below only changes these variables, its banner and a few accents. */
 @font-face { font-family: "Yuji Boku"; font-weight: 400; font-display: swap; src: url(fonts/yuji-boku-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: "Yuji Boku"; font-weight: 400; font-display: swap; src: url(fonts/yuji-boku-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
 @font-face { font-family: "Yuji Boku"; font-weight: 400; font-display: swap; src: url(fonts/yuji-boku-kana.woff2) format("woff2"); unicode-range: U+3041-30FF, U+7D9A, U+5B8C, U+FF01; }
@@ -14,17 +14,70 @@
 @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-display: swap; src: url(fonts/zen-kaku-400-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
 @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; src: url(fonts/zen-kaku-700-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; src: url(fonts/zen-kaku-700-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Reggae One"; font-weight: 400; font-display: swap; src: url(fonts/reggae-one-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Reggae One"; font-weight: 400; font-display: swap; src: url(fonts/reggae-one-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Reggae One"; font-weight: 400; font-display: swap; src: url(fonts/reggae-one-kana.woff2) format("woff2"); unicode-range: U+3041-30FF, U+7D9A, U+5B8C, U+FF01; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url(fonts/anton-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url(fonts/anton-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url(fonts/newsreader-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url(fonts/newsreader-400-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Newsreader"; font-weight: 600; font-display: swap; src: url(fonts/newsreader-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Newsreader"; font-weight: 600; font-display: swap; src: url(fonts/newsreader-600-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Archivo Black"; font-weight: 400; font-display: swap; src: url(fonts/archivo-black-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo Black"; font-weight: 400; font-display: swap; src: url(fonts/archivo-black-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Archivo"; font-weight: 400; font-display: swap; src: url(fonts/archivo-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-weight: 400; font-display: swap; src: url(fonts/archivo-400-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Archivo"; font-weight: 600; font-display: swap; src: url(fonts/archivo-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-weight: 600; font-display: swap; src: url(fonts/archivo-600-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "DotGothic16"; font-weight: 400; font-display: swap; src: url(fonts/dotgothic16-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "DotGothic16"; font-weight: 400; font-display: swap; src: url(fonts/dotgothic16-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "DotGothic16"; font-weight: 400; font-display: swap; src: url(fonts/dotgothic16-kana.woff2) format("woff2"); unicode-range: U+3041-30FF, U+7D9A, U+5B8C, U+FF01; }
+@font-face { font-family: "Kaisei Decol"; font-weight: 700; font-display: swap; src: url(fonts/kaisei-decol-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Kaisei Decol"; font-weight: 700; font-display: swap; src: url(fonts/kaisei-decol-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Kaisei Decol"; font-weight: 700; font-display: swap; src: url(fonts/kaisei-decol-kana.woff2) format("woff2"); unicode-range: U+3041-30FF, U+7D9A, U+5B8C, U+FF01; }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 400; font-display: swap; src: url(fonts/zen-maru-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 400; font-display: swap; src: url(fonts/zen-maru-400-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url(fonts/zen-maru-700-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url(fonts/zen-maru-700-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
 :root {
-  color-scheme: light dark;
-  --ink: light-dark(#16304e, #ffeed2); --soft: light-dark(#465a70, #c5b4d6); --line: light-dark(#16304e59, #ffeed22e);
-  --paper: light-dark(#f3e7cb, #1a1433); --card: light-dark(#fbf4e2, #291f4c); --on-accent: light-dark(#fff, #1a1433);
-  --rail: light-dark(#d5c39a, #453870);
+  --on-accent: light-dark(#fff, #1a1433);
   --spring: linear(0, .36 8%, .88 20%, 1.08 30%, 1.1 36%, 1.02 52%, .99 66%, 1);
 }
-[data-art="wood"] { --r: 0px; --edge: 2px solid var(--ink); --text: 500 16px/1.5 "Shippori Mincho", Georgia, serif; --display: "Yuji Boku", "Yu Mincho", Georgia, serif; --title: "Shippori Mincho", Georgia, serif; }
-[data-art="dusk"] { --r: 4px; --edge: 1px solid transparent; --text: 400 15px/1.5 "Zen Kaku Gothic New", "Segoe UI", sans-serif; --display: "Zen Antique", "Yu Mincho", Georgia, serif; --title: "Zen Antique", Georgia, serif; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+[data-art="wood"] {
+  color-scheme: light; --ink: #16304e; --soft: #465a70; --line: #16304e59; --paper: #f3e7cb; --card: #fbf4e2; --rail: #d5c39a; --own: light-dark(#b03420, #ff9a76);
+  --r: 0px; --edge: 2px solid var(--ink); --text: 500 16px/1.5 "Shippori Mincho", Georgia, serif; --display: "Yuji Boku", "Yu Mincho", Georgia, serif; --title: "Shippori Mincho", Georgia, serif; --dw: 400; --tw: 700;
+}
+[data-art="manga"] {
+  color-scheme: light; --ink: #111; --soft: #4d4d4d; --line: #11111159; --paper: #fff; --card: #fff; --rail: #ccc; --own: light-dark(#c4101b, #ff8a8f);
+  --r: 0px; --edge: 3px solid var(--ink); --text: 400 15px/1.5 "Zen Kaku Gothic New", "Segoe UI", sans-serif; --display: "Reggae One", "Segoe UI", sans-serif; --title: "Reggae One", "Segoe UI", sans-serif; --dw: 400; --tw: 400;
+}
+[data-art="riso"] {
+  color-scheme: light; --ink: #21201c; --soft: #5a554a; --line: #21201c59; --paper: #f4edde; --card: #fbf6ea; --rail: #d9ceb6; --own: light-dark(#b83c17, #ff9b7d);
+  --r: 0px; --edge: 2px solid var(--ink); --text: 400 17px/1.45 Newsreader, Georgia, serif; --display: Anton, Impact, "Reggae One", sans-serif; --title: Anton, Impact, sans-serif; --dw: 400; --tw: 400;
+}
+[data-art="sumi"] {
+  color-scheme: light; --ink: #33302b; --soft: #645e55; --line: #33302b40; --paper: #f4f1ea; --card: #ece8df; --rail: #d3cdc0; --own: light-dark(#a83326, #ff9a8a);
+  --r: 1px; --edge: 1px solid transparent; --text: 400 15px/1.65 "Zen Kaku Gothic New", "Segoe UI", sans-serif; --display: "Shippori Mincho", "Yuji Boku", Georgia, serif; --title: "Shippori Mincho", Georgia, serif; --dw: 500; --tw: 700;
+}
+[data-art="pop"] {
+  color-scheme: light; --ink: #101014; --soft: #4a4a55; --line: #10101459; --paper: #fff9ef; --card: #fff; --rail: #e6dfd0; --own: light-dark(#2e4bff, #a9b8ff);
+  --r: 14px; --edge: 3px solid var(--ink); --text: 400 16px/1.5 Archivo, "Segoe UI", sans-serif; --display: "Archivo Black", "Reggae One", "Segoe UI", sans-serif; --title: "Archivo Black", "Segoe UI", sans-serif; --dw: 400; --tw: 400;
+}
+[data-art="shojo"] {
+  color-scheme: light; --ink: #5b2c50; --soft: #7a5270; --line: #5b2c5040; --paper: #fff6f8; --card: #fff; --rail: #f3d6e2; --own: light-dark(#b03468, #ff9fc2);
+  --r: 14px; --edge: 1px solid #8a4a7866; --text: 400 15px/1.55 "Zen Maru Gothic", "Segoe UI", sans-serif; --display: "Kaisei Decol", Georgia, serif; --title: "Kaisei Decol", Georgia, serif; --dw: 700; --tw: 700;
+}
+[data-art="dusk"] {
+  color-scheme: dark; --ink: #ffeed2; --soft: #c5b4d6; --line: #ffeed22e; --paper: #1a1433; --card: #291f4c; --rail: #453870; --own: light-dark(#b03420, #ff9a76);
+  --r: 4px; --edge: 1px solid transparent; --text: 400 15px/1.5 "Zen Kaku Gothic New", "Segoe UI", sans-serif; --display: "Zen Antique", "Yu Mincho", Georgia, serif; --title: "Zen Antique", Georgia, serif; --dw: 400; --tw: 400;
+}
+[data-art="pixel"] {
+  color-scheme: dark; --ink: #fff4d6; --soft: #bcc6f0; --line: #fff4d64d; --paper: #0b1030; --card: #1b2766; --rail: #46306b; --own: light-dark(#7d5800, #ffd95c);
+  --r: 0px; --edge: 3px solid var(--ink); --text: 400 17px/1.45 DotGothic16, Consolas, monospace; --display: DotGothic16, Consolas, monospace; --title: DotGothic16, Consolas, monospace; --dw: 400; --tw: 400;
+}
+[data-type="plain"] { --text: 400 15px/1.5 "Segoe UI", system-ui, sans-serif; --display: "Segoe UI", system-ui, sans-serif; --title: "Segoe UI", system-ui, sans-serif; --dw: 700; --tw: 600; }
+[data-ink="own"], .tile { --accent: var(--own); }
+[data-ink="custom"] { --accent: var(--mine); }
 [data-ink="red"] { --accent: light-dark(#b03420, #ff9a76); }
 [data-ink="blue"] { --accent: light-dark(#1f5a96, #8fbcff); }
 [data-ink="green"] { --accent: light-dark(#2b6646, #83d6a6); }
@@ -34,12 +87,11 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text); min-height: 100vh; }
 .stats b { font-family: var(--title); }
-h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
-h3 { font-family: var(--title); line-height: 1.25; }
-[data-art="dusk"] h3 { font-weight: 400; }
+h1, h2 { font-family: var(--display); font-weight: var(--dw); line-height: 1.2; }
+h3 { font-family: var(--title); font-weight: var(--tw); line-height: 1.25; }
 h1 { font-size: 28px; margin: 0; white-space: nowrap; }
 h1 span { color: var(--accent); }
-[data-art="wood"] h1 span { background: var(--accent); color: var(--on-accent); padding: 2px 8px; }
+:is([data-art="wood"], [data-art="sumi"]) h1 span { background: var(--accent); color: var(--on-accent); padding: 2px 8px; }
 h2 { font-size: 26px; margin: 0; }
 h3 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
 button, .btn, select, input[type=search] { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: 7px 13px; text-decoration: none; }
@@ -54,7 +106,7 @@ button.quiet:hover { color: var(--ink); text-decoration: underline; }
 nav { display: flex; flex-wrap: wrap; gap: 4px; }
 nav button { background: none; border-color: transparent; font-weight: 600; }
 nav button[aria-current] { background: var(--ink); color: var(--paper); }
-[data-art="dusk"] nav button[aria-current] { background: none; color: inherit; border-radius: 0; border-color: transparent transparent var(--accent); border-bottom-width: 3px; }
+:is([data-art="dusk"], [data-art="riso"], [data-art="sumi"], [data-art="shojo"]) nav button[aria-current] { background: none; color: inherit; border-radius: 0; border-color: transparent transparent var(--accent); border-bottom-width: 3px; }
 .tools { margin-left: auto; }
 .tab { padding: 28px clamp(16px, 4vw, 48px) 64px; max-width: 1320px; margin: auto; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -207,7 +259,7 @@ dialog[open] { opacity: 1; transform: none; }
 dialog::backdrop { transition: opacity .18s, overlay .18s allow-discrete, display .18s allow-discrete; opacity: 0; }
 dialog[open]::backdrop { opacity: 1; }
 @starting-style { dialog[open]::backdrop { opacity: 0; } }
-#look { position: fixed; inset: 64px 24px auto auto; margin: 0; width: 270px; border: 1px solid var(--line); border-radius: var(--r); padding: 16px; background: var(--paper); color: var(--ink); transition: opacity .15s, transform .35s var(--spring), overlay .15s allow-discrete, display .15s allow-discrete; opacity: 0; transform: translateY(-10px); }
+#look { position: fixed; inset: 64px 24px auto auto; margin: 0; width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 88px); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 16px; background: var(--paper); color: var(--ink); transition: opacity .15s, transform .35s var(--spring), overlay .15s allow-discrete, display .15s allow-discrete; opacity: 0; transform: translateY(-10px); }
 #look:popover-open { opacity: 1; transform: none; }
 @starting-style { #look:popover-open { opacity: 0; transform: translateY(-10px); } }
 #look fieldset { border: 0; padding: 0; margin: 0 0 14px; }
@@ -215,7 +267,23 @@ dialog[open]::backdrop { opacity: 1; }
 #look legend { font-weight: 600; padding: 0 0 4px; }
 #look label { display: block; padding: 3px 0; cursor: pointer; }
 #look input { accent-color: var(--accent); }
+.modes { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
+/* Each tile carries its own data-art, so it is drawn in the style it offers. */
+#look .tile { position: relative; display: flex; align-items: center; min-height: 52px; padding: 8px 12px 8px 30px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 16px 100% no-repeat, var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r); font: var(--tw) 16px/1.15 var(--title); overflow: hidden; }
+.tile input { position: absolute; opacity: 0; }
+.tile:hover { filter: brightness(.96); }
+.tile:has(:checked) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tile:has(:checked)::after { content: "✓"; margin-left: auto; padding-left: 6px; font: 700 18px/1 "Segoe UI", sans-serif; }
+/* The look the other mode will go back to. */
+:is([data-slot="light"] [data-group="dark"], [data-slot="dark"] [data-group="light"]) .tile:has(:checked) { outline: 2px dotted var(--soft); }
+.tile:has(:focus-visible) { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.inks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .inks label { color: var(--accent); font-weight: 600; }
+.inks input[type=color] { width: 44px; height: 28px; padding: 2px; border: 1px solid var(--ink); border-radius: var(--r); background: none; cursor: pointer; }
+#look .pick { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#stale { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px clamp(16px, 4vw, 48px); background: var(--card); border-top: 3px solid var(--accent); }
+#stale p { margin: 0; flex: 1 1 320px; }
 
 /* Sections slide the way you move through the menu; the menu marker glides. */
 nav button[aria-current] { view-transition-name: marker; }
@@ -273,7 +341,8 @@ body:is([data-tab="discover"], [data-tab="sources"]) .scene { min-height: clamp(
 [data-art="dusk"] .scene { border: 0; align-items: flex-start; min-height: clamp(270px, 24vw, 420px) !important; }
 [data-art="dusk"] .plate { max-width: min(760px, 100%); }
 .art { position: absolute; inset: 0; width: 100%; height: 100%; }
-[data-art="wood"] .art.dusk, [data-art="dusk"] .art.wood { display: none; }
+.art { display: none; }
+[data-art="wood"] .art-wood, [data-art="manga"] .art-manga, [data-art="riso"] .art-riso, [data-art="sumi"] .art-sumi, [data-art="pop"] .art-pop, [data-art="shojo"] .art-shojo, [data-art="dusk"] .art-dusk, [data-art="pixel"] .art-pixel { display: block; }
 .plate { position: relative; max-width: min(480px, 100%); }
 .plate h2 { font-size: clamp(34px, 4.2vw, 56px); line-height: 1.08; }
 .plate p { margin: 10px 0 0; font-size: 17px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -300,21 +369,135 @@ body:has(#reader:not([hidden])) .scene * { animation-play-state: paused; }
 
 /* ---------- frames ---------- */
 .show, .manga, .source, .match, dialog, #look { border: var(--edge); }
-[data-art="wood"] :is(button, .btn, select, input[type=search]) { border-color: var(--ink); }
-[data-art="wood"] :is(button.quiet, nav button, .open, .poster, button.main, .btn.main) { border-color: transparent; }
-[data-art="wood"] #reader button { border-color: var(--line); }
-[data-art="wood"] :is(.manga, .poster, .match, .detail, .roll) .cover { border: 2px solid var(--ink); }
-[data-art="wood"] .show .thumb { border-right: 2px solid var(--ink); }
-[data-art="dusk"] dialog, [data-art="dusk"] #look { border-color: var(--line); }
+:is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) :is(button:not([aria-current]), .btn, select, input[type=search]) { border-color: var(--ink); }
+:is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) :is(button.quiet, nav button:not([aria-current]), .open, .poster, button.main, .btn.main) { border-color: transparent; }
+:is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) #reader button { border-color: var(--line); }
+:is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) :is(.manga, .poster, .match, .detail, .roll) .cover { border: 2px solid var(--ink); }
+:is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) .show .thumb { border-right: 2px solid var(--ink); }
+:is([data-art="dusk"], [data-art="sumi"]) :is(dialog, #look) { border-color: var(--line); }
 .track { height: 6px; background: var(--rail); }
 @media (max-width: 640px) {
   .scene { min-height: 230px; }
   [data-art="dusk"] .plate { background: #1a1433d9; padding: 16px 18px; }
   [data-art="wood"] .plate { padding: 20px 24px; }
-  [data-art="wood"] .show .thumb { border-right: 0; border-bottom: 2px solid var(--ink); }
+  :is([data-art="wood"], [data-art="manga"], [data-art="riso"], [data-art="pop"]) .show .thumb { border-right: 0; border-bottom: 2px solid var(--ink); }
 }
 
+/* ---------- the other six styles ---------- */
+/* Words sit straight on the artwork in these, so they stay on its empty side. */
+[data-banner="hidden"] .scene { display: none; }
+[data-banner="still"] .scene * { animation: none !important; }
+:is([data-art="riso"], [data-art="sumi"], [data-art="shojo"]) .scene { background: var(--paper); }
+:is([data-art="sumi"], [data-art="shojo"]) .scene { border: 0; }
+.boom { animation: boom 4s infinite; }
+.boom g { display: none; }
+:is([data-tab="discover"], [data-tab="sources"]) .boom { translate: 0 56px; }
+[data-tab="anime"] .on-anime, [data-tab="library"] .on-library, [data-tab="discover"] .on-discover, [data-tab="sources"] .on-sources { display: block; }
+@keyframes boom { 0%, 24%, 100% { transform: none; } 3% { transform: scale(1.14) rotate(-2deg); } 8% { transform: scale(.97) rotate(1deg); } 13% { transform: scale(1.02); } }
+.plate-b { mix-blend-mode: multiply; animation: slip 9s ease-in-out infinite alternate; }
+@keyframes slip { from { transform: translate(-7px, 5px); } to { transform: translate(10px, -6px); } }
+.birds { animation: birds 38s linear infinite; }
+@keyframes birds { from { transform: translate(-100px, 30px); } to { transform: translate(1000px, -70px); } }
+.petal { animation: petal 13s ease-in infinite; }
+@keyframes petal { 0%, 30% { transform: none; opacity: 1; } 90% { transform: translate(-220px, 270px); opacity: 1; } 100% { transform: translate(-230px, 290px); opacity: 0; } }
+.cat { transition: transform .7s var(--spring); }
+[data-tab="library"] .cat { transform: translateY(50px); }
+[data-tab="discover"] .cat { transform: translate(120px, 90px); }
+[data-tab="sources"] .cat { transform: translate(60px, 110px); }
+/* One 10 second loop: blink, look left, look right, blink twice, smile. */
+.cat :is(.gaze, .eyes, .happy, .blush, .ear, .whisk) { animation: 10s ease-in-out infinite; }
+.cat .gaze { animation-name: gaze; }
+.cat .eyes { transform-origin: 1140px 234px; animation-name: blink; }
+.cat .happy { opacity: 0; animation-name: happy; }
+.cat .blush { opacity: 0; animation-name: blush; }
+.cat .ear { transform-origin: 1056px 158px; animation-name: ear; }
+.cat .ear.right { transform-origin: 1222px 158px; animation-delay: -4.6s; }
+.cat .whisk { transform-origin: 1030px 262px; animation-name: whisk; animation-duration: 5s; }
+.cat .whisk.right { transform-origin: 1250px 262px; animation-direction: reverse; }
+@keyframes gaze { 0%, 14%, 46%, 100% { transform: none; } 18%, 27% { transform: translate(-13px, 3px); } 32%, 41% { transform: translate(13px, -4px); } }
+@keyframes blink { 0%, 6%, 11%, 50%, 53.5%, 57%, 69% { transform: none; opacity: 1; } 8%, 9%, 51.5%, 52.2%, 55%, 55.7% { transform: scaleY(.07); opacity: 1; } 71% { transform: scaleY(.07); opacity: 1; } 71.1%, 91% { transform: scaleY(.07); opacity: 0; } 91.1% { transform: scaleY(.07); opacity: 1; } 93%, 100% { transform: none; opacity: 1; } }
+@keyframes happy { 0%, 71% { opacity: 0; } 71.1%, 91% { opacity: 1; } 91.1%, 100% { opacity: 0; } }
+@keyframes blush { 0%, 69% { opacity: 0; } 75%, 88% { opacity: .5; } 95%, 100% { opacity: 0; } }
+@keyframes ear { 0%, 60%, 68%, 100% { transform: none; } 62%, 66% { transform: rotate(-9deg); } 64% { transform: rotate(7deg); } }
+@keyframes whisk { 0%, 70%, 100% { transform: none; } 76%, 88% { transform: rotate(5deg); } 82% { transform: rotate(-5deg); } }
+.walker { transform: translateX(1320px); animation: walk 30s steps(120) infinite alternate; }
+@keyframes walk { from { transform: translateX(1420px); } to { transform: translateX(700px); } }
+.coins { animation: coins 1.2s steps(2) infinite alternate; }
+@keyframes coins { to { transform: translateY(-14px); } }
+.clouds { animation: coins 9s steps(6) infinite alternate; }
+.star { transform-box: fill-box; }
+.star.s1 { animation: twinkle 3s infinite; } .star.s2 { animation: twinkle 4.4s -1s infinite; } .star.s0 { animation: twinkle 3.7s -2s infinite; }
+@keyframes twinkle { 50% { opacity: .15; } }
+.falling { animation: falling 14s linear infinite; }
+.falling.f1 { animation-duration: 18s; animation-delay: -6s; } .falling.f2 { animation-duration: 12s; animation-delay: -3s; } .falling.f3 { animation-duration: 16s; animation-delay: -11s; }
+@keyframes falling { 50% { translate: -60px 220px; rotate: 1deg; } 100% { translate: 10px 450px; } }
+
+[data-art="manga"] .scene { background: radial-gradient(#111 1.5px, transparent 1.8px) 0 0 / 9px 9px, #fff; }
+[data-art="manga"] .plate { background: #111; padding: 4px; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); isolation: isolate; padding: 28px 64px 28px 32px; }
+[data-art="manga"] .plate::before { content: ""; position: absolute; inset: 4px; z-index: -1; background: #fff; clip-path: polygon(0 0, calc(100% - 2px) 0, 91.6% 100%, 0 100%); }
+[data-art="manga"] .plate h2 { transform: rotate(-2deg); }
+[data-art="manga"] nav button[aria-current] { transform: skewX(-9deg); }
+[data-art="riso"] .scene .sun { transform: none; }
+[data-art="riso"] .plate h2 { color: #355e8c; text-shadow: 3px 3px 0 #e4572e99; }
+[data-art="riso"] :is(.manga, .poster) .cover { box-shadow: 4px 3px 0 #e4572e99; }
+[data-art="sumi"] .tab { padding-top: 40px; }
+[data-art="sumi"] :is(.grid, .shows) { gap: 22px; }
+[data-art="sumi"] .track { height: 3px; }
+[data-art="pop"] .scene { background: #2e4bff; }
+[data-art="pop"] .plate { color: #fff; }
+[data-art="pop"] :is(button.main, .btn.main) { border: 3px solid #101014; border-radius: 99px; box-shadow: 3px 3px 0 #101014; }
+[data-art="pop"] :is(button.main, .btn.main):active { transform: translate(3px, 3px); box-shadow: none; }
+[data-art="pop"] .plate .main { background: #ffd100; color: #101014; }
+[data-art="pop"] nav button[aria-current] { background: #ffd100; color: #101014; border: 3px solid #101014; border-radius: 99px; }
+:is([data-art="pop"], [data-art="pixel"]) .track { height: 12px; border: 2px solid var(--ink); border-radius: var(--r); overflow: hidden; }
+[data-art="pixel"] { font-synthesis: none; }
+[data-art="pixel"] .plate { background: #1b2766; border: 4px solid #fff4d6; box-shadow: inset 0 0 0 4px #0b1030; padding: 24px 30px; }
+[data-art="pixel"] nav button[aria-current] { background: none; color: inherit; }
+[data-art="pixel"] nav button[aria-current]::before { content: ""; display: inline-block; border: 6px solid transparent; border-left: 9px solid var(--accent); border-right: 0; margin-right: 7px; }
+[data-art="pixel"] .track i { background: #4fd07b; border-radius: 0; }
+[data-art="pixel"] :is(button, .btn, select, input):not(.quiet, .main, .open, .poster, .cell) { border-color: var(--line); }
+[data-art="pixel"] nav button { border-color: transparent !important; }
+[data-art="shojo"] :is(button.main, .btn.main) { border-radius: 99px; }
+[data-art="shojo"] nav button[aria-current] { border-bottom-style: dotted; }
+@media (max-width: 1000px) {
+  :is([data-art="riso"], [data-art="sumi"], [data-art="shojo"], [data-art="pop"]) .plate { background: var(--paper); color: var(--ink); border: var(--edge); border-radius: var(--r); padding: 18px 22px; }
+}
+
+/* ---------- drifting things behind every page ----------
+   Twelve pieces, moved only with transforms and opacity so they stay cheap.
+   Each style decides what they are. Solid cards sit on top of them. */
+#ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+:is([data-banner="still"], [data-banner="hidden"]) #ambient { display: none; }
+body:has(#reader:not([hidden])) #ambient i { animation-play-state: paused; }
+#ambient i { position: absolute; left: var(--x); top: 0; width: 24px; height: 24px; scale: var(--s); animation: fall var(--d) var(--w) linear infinite; }
+@keyframes fall { from { transform: translate(-40px, -60px); } 50% { transform: translate(50px, 50vh) rotate(170deg); } to { transform: translate(-20px, 106vh) rotate(330deg); } }
+@keyframes rise { from { transform: translate(0, 106vh) rotate(-12deg); } 50% { transform: translate(24px, 50vh) rotate(12deg); } to { transform: translate(-10px, -80px) rotate(-8deg); } }
+@keyframes wander { from { transform: translate(-60px, -30px); } to { transform: translate(90px, 60px); } }
+@keyframes bloom { 0% { transform: scale(.15); opacity: 0; } 35% { opacity: .2; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes glow { 0%, 100% { transform: none; opacity: 0; } 25% { opacity: .9; } 50% { transform: translate(40px, -50px); opacity: .2; } 75% { opacity: .9; } 95% { transform: translate(-20px, -90px); } }
+/* maple leaves */
+[data-art="wood"] #ambient i { background: #c8432b; opacity: .42; clip-path: polygon(50% 0, 60% 26%, 80% 14%, 74% 38%, 100% 42%, 78% 58%, 86% 80%, 58% 70%, 53% 100%, 47% 100%, 42% 70%, 14% 80%, 22% 58%, 0 42%, 26% 38%, 20% 14%, 40% 26%); }
+/* the rumble you hear when a rival walks in */
+[data-art="manga"] #ambient i { animation-name: rise; opacity: .15; }
+[data-art="manga"] #ambient i::before { content: "ゴ"; font: 400 52px/1 "Reggae One", sans-serif; color: #111; }
+/* loose halftone discs, one per ink */
+[data-art="riso"] #ambient i { top: var(--y); width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: radial-gradient(circle, #e4572e 2px, transparent 2.4px) 0 0 / 9px 9px; opacity: .26; animation: wander var(--d) var(--w) ease-in-out infinite alternate; }
+[data-art="riso"] #ambient i:nth-child(even) { background-image: radial-gradient(circle, #355e8c 2px, transparent 2.4px); animation-direction: alternate-reverse; }
+/* ink dropped in water */
+[data-art="sumi"] #ambient i { top: var(--y); width: 200px; height: 200px; margin-left: -100px; border-radius: 48% 52% 60% 40%; background: radial-gradient(circle, #33302b, #33302b66 45%, transparent 70%); animation: bloom calc(var(--d) * .6) var(--w) ease-out infinite; }
+/* stickers */
+[data-art="pop"] #ambient i { animation-name: rise; box-sizing: border-box; border: 5px solid #2e4bff; border-radius: 50%; opacity: .6; }
+[data-art="pop"] #ambient i:nth-child(3n) { border: 0; border-radius: 0; background: #ffd100; clip-path: polygon(50% 0, 62% 34%, 98% 35%, 69% 57%, 79% 92%, 50% 71%, 21% 92%, 31% 57%, 2% 35%, 38% 34%); scale: calc(var(--s) * 1.5); }
+[data-art="pop"] #ambient i:nth-child(3n+1) { border: 0; border-radius: 0; background: #ff4d2e; clip-path: polygon(18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%, 0 18%); }
+[data-art="shojo"] #ambient i { height: 17px; border-radius: 90% 10% 80% 20%; background: #f59ab8; opacity: .6; }
+[data-art="shojo"] #ambient i:nth-child(3n) { background: #c9b6ee; }
+/* fireflies */
+[data-art="dusk"] #ambient i { top: var(--y); width: 7px; height: 7px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 12px 3px #f3a25c88; animation: glow calc(var(--d) * .45) var(--w) ease-in-out infinite; }
+[data-art="pixel"] #ambient i { width: 10px; height: 10px; background: #ffd95c; opacity: .75; animation: rise var(--d) var(--w) steps(70) infinite; }
+[data-art="pixel"] #ambient i:nth-child(even) { background: #5cb8e6; }
+
 @media (prefers-reduced-motion: reduce) {
+  #ambient { display: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; }
 }

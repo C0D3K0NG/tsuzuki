@@ -10,7 +10,9 @@ A Chrome extension that records what you watch on Crunchyroll and gives you one 
 
 ## Looks
 
-**Look** in the top bar switches between two styles. Light is a Japanese woodblock print; dark is a 90s anime evening. "Match system" follows Windows. The reader stays plain so the pages stand out. Artwork is drawn in `library.html`, and the fonts in `fonts/` are bundled under the SIL Open Font License.
+**Look** in the top bar has six light looks (Woodblock wave, Manga page, Riso print, Ink and seal, Sticker pop, Shojo bloom) and two dark ones (90s anime dusk, Pixel RPG). Picking one switches to its mode, and each mode remembers its last look. Something drifts behind every page, different in each style. You can also change the ink colour, the lettering, and whether the banner and page move. The reader stays plain so the pages stand out.
+
+Each style is one block of variables at the top of `library.css`, its artwork is in `library.html`, and the fonts in `fonts/` are bundled under the SIL Open Font License.
 
 ## Add a manga site
 
