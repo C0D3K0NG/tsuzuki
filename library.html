@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsuzuki</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="library.css">
+</head>
+<body data-tab="anime">
+<header class="top">
+  <h1><span lang="ja" aria-hidden="true">続き</span> Tsuzuki</h1>
+  <nav aria-label="Sections">
+    <button data-go="anime">Anime</button>
+    <button data-go="manga">Manga</button>
+  </nav>
+  <div class="tools">
+    <button class="quiet" id="export">Back up</button>
+    <button class="quiet" id="import">Restore</button>
+    <input type="file" id="import-file" accept=".json" hidden>
+  </div>
+</header>
+
+<main id="anime" class="tab">
+  <p class="stats" id="stats"></p>
+  <div class="row head" id="anime-tools">
+    <input type="search" id="anime-filter" placeholder="Filter your shows" aria-label="Filter your shows">
+  </div>
+  <div id="shows" class="shows"></div>
+</main>
+
+<main id="manga" class="tab" hidden>
+  <form class="row head" id="search-form">
+    <input type="search" id="search" placeholder="Search any manga" aria-label="Search any manga">
+    <button class="main">Search</button>
+  </form>
+  <section id="results-wrap" hidden>
+    <div class="row between"><h2 id="results-title"></h2><button class="quiet" id="results-close">Close results</button></div>
+    <div id="results" class="grid"></div>
+  </section>
+  <section>
+    <h2>Reading list</h2>
+    <div id="reading" class="grid"></div>
+  </section>
+  <section>
+    <div class="row between">
+      <h2>Your files</h2>
+      <div class="row">
+        <button id="add-cbz">Add CBZ or ZIP</button>
+        <button id="add-folder">Add image folder</button>
+      </div>
+      <input type="file" id="cbz-file" accept=".cbz,.zip" multiple hidden>
+      <input type="file" id="folder-file" webkitdirectory hidden>
+    </div>
+    <div id="books" class="grid"></div>
+  </section>
+  <section>
+    <h2>Trending with free official chapters</h2>
+    <div id="trending" class="grid"></div>
+  </section>
+  <p class="note">Manga details come from AniList. Free chapters change by title and country, and are decided by each publisher.</p>
+</main>
+
+<div id="reader" hidden tabindex="-1" role="dialog" aria-label="Manga reader">
+  <div class="bar">
+    <button id="r-close">Back to library</button>
+    <strong id="r-title"></strong>
+    <button id="r-mode"></button>
+    <button id="r-dir"></button>
+  </div>
+  <div id="r-stage"></div>
+  <div class="bar foot">
+    <input type="range" id="r-range" min="1" value="1" aria-label="Page">
+    <span id="r-count"></span>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script type="module" src="library.js"></script>
+</body>
+</html>
