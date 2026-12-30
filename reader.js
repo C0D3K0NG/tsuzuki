@@ -1,4 +1,5 @@
 import { pageBlob } from './books.js';
+import { animate, still } from './motion.js';
 
 const $ = id => document.getElementById(id);
 const stage = $('r-stage');
@@ -11,6 +12,8 @@ export async function openReader(book, { onClose, next } = {}) {
   const key = `mark:${book.id}`;
   const got = await chrome.storage.local.get([key, 'prefs']);
   const old = got[key] || {};
+  // The reader grows out of the cover or button that opened it.
+  const from = !s && document.activeElement?.getBoundingClientRect();
   if (s) end();
   s = {
     book, key, onClose, next, back: document.activeElement,
@@ -26,6 +29,10 @@ export async function openReader(book, { onClose, next } = {}) {
   panel(null);
   document.body.style.overflow = 'hidden';
   root.focus();
+  if (from) {
+    root.style.transformOrigin = `${from.left + from.width / 2}px ${from.top + from.height / 2}px`;
+    animate(root, [{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
   applyPrefs();
   layout();
 }
@@ -43,8 +50,11 @@ function end() {
   s = null;
 }
 async function close() {
+  if (s.closing) return;
+  s.closing = true;
   const { onClose, back } = s;
   await save();
+  await animate(root, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 150, easing: 'ease-in' });
   end();
   if (document.fullscreenElement) document.exitFullscreen();
   root.hidden = true;
@@ -71,10 +81,17 @@ async function source(i) {
   if (page.url) return { url: page.url };
   return { url: URL.createObjectURL(await pageBlob(s.book, i)), own: true };
 }
-async function picture(i) {
+async function picture(i, retry = Boolean(s.book.pages[i].url)) {
+  const session = s;
   const src = await source(i);
   const img = Object.assign(new Image(), { src: src.url, alt: `Page ${i + 1}`, draggable: false });
-  await img.decode();
+  try { await img.decode(); } catch (e) {
+    // Online pages get one more try after a dropped connection.
+    if (!retry) throw e;
+    await new Promise(r => setTimeout(r, 600));
+    if (s !== session) throw e;
+    return picture(i, false);
+  }
   return { ...src, img };
 }
 function cached(i) {
@@ -131,6 +148,7 @@ async function show(i) {
   const n = s.book.pages.length;
   if (i < 0) return;
   if (i >= n) return finish();
+  const step = Math.sign(i - s.page);
   s.page = i;
   if (s.prefs.layout === 'scroll') {
     labels(); save();
@@ -158,6 +176,11 @@ async function show(i) {
   sheet.className = `sheet fit-${s.prefs.fit}${group.length > 1 ? ' two' : ''}${s.prefs.rtl ? ' rtl' : ''}`;
   sheet.append(...nodes);
   stage.replaceChildren(sheet);
+  if (step) {
+    // The new page arrives from the side you are reading towards.
+    const side = step * (s.prefs.rtl ? -1 : 1);
+    animate(sheet, [{ opacity: 0.2, transform: `translateX(${side * 56}px)` }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
   setZoom(s.zoom);
   stage.scrollTop = 0;
   stage.scrollLeft = s.prefs.rtl ? stage.scrollWidth : 0;
@@ -188,7 +211,8 @@ async function backward() {
 function endCard() {
   const box = Object.assign(document.createElement('div'), { className: 'done' });
   const btn = (text, fn, cls = '') => Object.assign(document.createElement('button'), { textContent: text, className: cls, onclick: e => { e.stopPropagation(); fn(); } });
-  box.append(Object.assign(document.createElement('h2'), { textContent: 'You reached the end' }));
+  box.append(Object.assign(document.createElement('div'), { className: 'seal', textContent: '完', lang: 'ja', ariaHidden: 'true' }),
+    Object.assign(document.createElement('h2'), { textContent: 'You reached the end' }));
   if (s.next) {
     const { title, open } = s.next;
     box.append(Object.assign(document.createElement('p'), { textContent: `Up next: ${title}` }),
@@ -311,14 +335,24 @@ stage.onpointerdown = e => {
 stage.onpointermove = e => {
   if (!grab) return;
   if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 6) dragged = true;
+  // On touch the page follows the finger until it is let go.
+  if (dragged && grab.touch && s.zoom === 1 && !still()) stage.firstElementChild.style.translate = `${e.clientX - grab.x}px`;
   if (dragged && !grab.touch) { stage.scrollLeft = grab.left - e.clientX + grab.x; stage.scrollTop = grab.top - e.clientY + grab.y; }
 };
 stage.onpointerup = e => {
   const dx = grab ? e.clientX - grab.x : 0;
+  if (grab?.touch) letGo();
   if (grab?.touch && s.zoom === 1 && Math.abs(dx) > 50) turnTo(dx > 0 ? 'left' : 'right');
   grab = null;
 };
-stage.onpointercancel = () => { grab = null; };
+stage.onpointercancel = () => { letGo(); grab = null; };
+function letGo() {
+  const sheet = stage.firstElementChild;
+  const at = sheet?.style.translate;
+  if (!at) return;
+  sheet.style.translate = '';
+  animate(sheet, [{ translate: at }, { translate: '0px' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
 // "left" and "right" are sides of the screen; reading direction decides the rest.
 const turnTo = side => (side === 'left') === s.prefs.rtl ? forward() : backward();
 stage.onclick = e => {
@@ -423,7 +457,7 @@ addEventListener('keydown', e => {
     if (scroll && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key) && !(onButton && e.key === ' ')) {
       e.preventDefault();
       const by = e.key.startsWith('Arrow') ? 120 : stage.clientHeight * 0.9;
-      stage.scrollBy({ top: e.key.endsWith('Up') || e.shiftKey ? -by : by });
+      stage.scrollBy({ top: e.key.endsWith('Up') || e.shiftKey ? -by : by, behavior: still() || e.repeat ? 'instant' : 'smooth' });
     }
     return;
   }

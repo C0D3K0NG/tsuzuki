@@ -1,3 +1,5 @@
+import './mal.js';
+
 // Toolbar button opens the library, reusing its tab if it is already open.
 chrome.action.onClicked.addListener(async () => {
   const url = chrome.runtime.getURL('library.html');

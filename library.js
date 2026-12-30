@@ -1,5 +1,6 @@
-import { browse, GENRES } from './anilist.js';
+import { browse, findAnime, GENRES } from './anilist.js';
 import { SOURCES, KINDS, isFree, siteNote } from './sources.js';
+import { morph, deal, sfx, still } from './motion.js';
 import * as pepper from './pepper.js';
 import { allBooks, addBook, removeBook } from './books.js';
 import { openReader } from './reader.js';
@@ -29,7 +30,13 @@ function pump() {
     const el = waiting.shift();
     if (!el.isConnected) continue;
     loading++;
-    el.onload = el.onerror = () => { loading--; pump(); };
+    el.onload = () => { loading--; pump(); };
+    el.onerror = () => {
+      loading--;
+      el.removeAttribute('src');
+      if (!el.dataset.retried) { el.dataset.retried = '1'; waiting.unshift(el); }
+      setTimeout(pump, 500);
+    };
     el.src = el.dataset.src;
   }
 }
@@ -50,6 +57,9 @@ const empty = text => h('p', { className: 'empty' }, text);
 let toastTimer;
 function toast(text) {
   $('toast').textContent = text;
+  // Showing it again lifts it above any open dialog.
+  if ($('toast').matches(':popover-open')) $('toast').hidePopover();
+  $('toast').showPopover();
   $('toast').classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3500);
@@ -62,6 +72,11 @@ async function load(prefix) {
 /* ---------- tabs ---------- */
 const TABS = ['anime', 'library', 'discover', 'sources'];
 function go(tab) {
+  const from = TABS.indexOf(document.body.dataset.tab), to = TABS.indexOf(tab);
+  if (from === to) return showTab(tab);
+  morph(() => { showTab(tab); scrollTo({ top: 0, behavior: 'instant' }); }, to > from ? 'next' : 'prev');
+}
+function showTab(tab) {
   document.body.dataset.tab = tab;
   for (const t of TABS) $(t).hidden = t !== tab;
   for (const b of document.querySelectorAll('[data-go]')) b.toggleAttribute('aria-current', b.dataset.go === tab);
@@ -87,7 +102,8 @@ const epLabel = e => [e.number != null && `E${e.number}`, e.title].filter(Boolea
 const opened = new Set();
 
 async function renderAnime() {
-  const eps = await load('ep:');
+  const all = await store.get(null);
+  const eps = Object.entries(all).filter(([k]) => k.startsWith('ep:')).map(([, v]) => v);
   const shows = new Map();
   for (const e of eps) {
     if (!shows.has(e.seriesId)) shows.set(e.seriesId, []);
@@ -109,17 +125,17 @@ async function renderAnime() {
       empty('Play an episode on Crunchyroll in this browser. It appears here after about 20 seconds, along with where you stopped.'),
       h('p', {}, link('Open Crunchyroll', 'https://www.crunchyroll.com/', 'btn main')));
   }
-  $('shows').replaceChildren(...(list.length ? list.map(showCard) : [empty('No show matches that filter.')]));
+  $('shows').replaceChildren(...(list.length ? list.map(s => showCard(s, all)) : [empty('No show matches that filter.')]));
 }
 
-function showCard(eps) {
+function showCard(eps, all) {
   const now = eps[0];
   const left = Math.max(1, Math.round((now.dur - now.pos) / 60));
   const box = h('details', { open: opened.has(now.seriesId) },
     h('summary', {}, `${plural(eps.length, 'episode')} recorded`),
     h('ul', { className: 'eps' }, eps.map(e => h('li', {},
       h('input', { type: 'checkbox', checked: e.done, ariaLabel: `Finished: ${epLabel(e)}`,
-        onchange: ev => store.set({ [`ep:${e.id}`]: { ...e, done: ev.target.checked } }) }),
+        onchange: ev => { if (ev.target.checked) sfx(ev.target, '完'); store.set({ [`ep:${e.id}`]: { ...e, done: ev.target.checked } }); } }),
       link([e.season, epLabel(e)].filter(Boolean).join(', '), e.url, ''),
       h('time', {}, new Date(e.updated).toLocaleDateString()),
       button('Remove', () => store.remove(`ep:${e.id}`), 'quiet')))));
@@ -134,6 +150,7 @@ function showCard(eps) {
       h('div', { className: 'row' },
         now.done ? link('Open show', now.seriesUrl, 'btn main') : link('Continue episode', now.url, 'btn main'),
         button('Find the manga', () => { $('search').value = now.series; $('f-site').value = 'any'; $('f-genre').value = ''; discover(); go('discover'); })),
+      all.mal?.connected && malLines(eps, all),
       box));
 }
 $('anime-filter').oninput = renderAnime;
@@ -151,7 +168,7 @@ const saveManga = (m, patch) => store.set({ [`manga:${m.id}`]: { chapter: 0, ...
 function addButton(m, saved) {
   const b = button(saved ? 'On your list' : 'Add to list', async () => {
     const key = `manga:${m.id}`;
-    if (!(await store.get(key))[key]) { await saveManga(m, { list: 'planned' }); toast(`${m.title} added to your reading list.`); }
+    if (!(await store.get(key))[key]) { sfx(b, 'キラッ'); await saveManga(m, { list: 'planned' }); toast(`${m.title} added to your reading list.`); }
     b.textContent = 'On your list';
     b.disabled = true;
   });
@@ -183,14 +200,14 @@ function savedCard(m) {
     m.chapters ? bar(m.chapter / m.chapters) : null,
     h('div', { className: 'count' }, 'Chapter',
       h('input', { type: 'number', min: 0, step: 'any', value: m.chapter, ariaLabel: `Last chapter read of ${m.title}`, onchange: e => set(+e.target.value || 0) }),
-      button('+1', () => set(Math.floor(m.chapter) + 1)), pick),
+      button('+1', e => { sfx(e.currentTarget, m.chapters && m.chapter + 1 >= m.chapters ? '完' : 'ドン!'); set(Math.floor(m.chapter) + 1); }), pick),
     officialLinks(m.links.slice(0, 3))));
 }
 
 const siteSearches = title => SOURCES.filter(s => s.find).map(s =>
   link(s.name + (s.lang === 'English' ? '' : ` (${s.lang})`), s.find(title)));
 
-async function showDetail(m) {
+async function showDetail(m, rolled) {
   const key = `manga:${m.id}`;
   const saved = (await store.get(key))[key];
   const box = $('detail');
@@ -209,9 +226,44 @@ async function showDetail(m) {
       h('div', { className: 'count' }, addButton(m, saved),
         saved && button('Remove from list', async () => { await store.remove(key); box.close(); toast(`${m.title} removed.`); }, 'quiet'),
         link('AniList page', `https://anilist.co/manga/${+m.id}`),
+        rolled && button('Roll again', surprise, 'main'),
         button('Close', () => box.close())))));
-  box.showModal();
+  if (!box.open) box.showModal();
 }
+
+// Pick something at random from whatever the filters currently allow.
+let rolls = 0;
+async function surprise() {
+  const roll = ++rolls;
+  const box = $('detail');
+  const cover = h('img', { className: 'cover', src: 'icon.png', alt: '' });
+  box.replaceChildren(h('div', { className: 'roll' }, cover, h('h2', { id: 'd-title' }, 'Shuffling the shelf…'), button('Cancel', () => box.close())));
+  if (!box.open) box.showModal();
+  const ask = { site: $('f-site').value, genre: $('f-genre').value, sort: 'POPULARITY_DESC' };
+  try {
+    let { items } = await browse({ ...ask, page: 1 + Math.floor(Math.random() * 15) });
+    if (!items.length) ({ items } = await browse(ask));
+    if (!items.length) throw new Error('Nothing matches these filters. Try another genre or site.');
+    const pick = items[Math.floor(Math.random() * items.length)];
+    if (!still()) {
+      const deck = items.filter(m => m !== pick).slice(0, 9).concat(pick);
+      await Promise.all(deck.map(m => { const i = new Image(); i.src = safe(m.cover) || 'icon.png'; return Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); }));
+      for (const [i, m] of deck.entries()) {
+        if (roll !== rolls || !box.open) return;
+        cover.src = safe(m.cover) || 'icon.png';
+        cover.animate([{ transform: 'translateX(26px) rotate(4deg)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 110 });
+        await new Promise(r => setTimeout(r, 60 + i * i * 3));
+      }
+    }
+    if (roll !== rolls || !box.open) return;
+    await showDetail(pick, true);
+    sfx(box.querySelector('.cover'), 'ドン!');
+  } catch (e) {
+    if (roll === rolls && box.open) { box.close(); toast(e.message); }
+  }
+}
+$('surprise').onclick = surprise;
+$('detail').addEventListener('close', () => { rolls++; });
 $('detail').onclick = e => { if (e.target === $('detail')) $('detail').close(); };
 
 /* ---------- reading list ---------- */
@@ -242,7 +294,8 @@ async function discover(more = false) {
   const where = $('f-site').selectedOptions[0].textContent;
   $('f-sort').disabled = Boolean(q);
   $('results-title').textContent = q ? `Results for “${q}”` : `${$('f-sort').selectedOptions[0].textContent}${ask.genre ? ` ${ask.genre.toLowerCase()}` : ''}${ask.site === 'any' ? '' : ` on ${where.replace(/^Any/, 'any')}`}`;
-  if (!more) $('results').replaceChildren(empty('Loading…'));
+  if (!more) $('results').replaceChildren(...Array.from({ length: 6 }, () => h('div', { className: 'skeleton' })));
+  $('results').setAttribute('aria-busy', 'true');
   $('more').disabled = true;
   try {
     const [{ items, more: hasMore }, saved] = await Promise.all([browse(ask), load('manga:')]);
@@ -253,6 +306,7 @@ async function discover(more = false) {
     else $('results').replaceChildren(...(cards.length ? cards : [h('div', { className: 'empty' },
       h('p', {}, 'No manga found. Try the Japanese title, or look beyond free sites.'),
       ask.site !== 'any' && button('Search everything', () => { $('f-site').value = 'any'; discover(); }))]));
+    deal(cards);
     nextPage = ask.page + 1;
     $('more').hidden = !hasMore || !items.length;
   } catch (e) {
@@ -261,6 +315,7 @@ async function discover(more = false) {
     else { $('results').replaceChildren(h('div', { className: 'empty' }, h('p', {}, e.message), button('Try again', () => discover()))); $('more').hidden = true; }
   }
   $('more').disabled = false;
+  $('results').removeAttribute('aria-busy');
 }
 $('search-form').onsubmit = e => { e.preventDefault(); discover(); };
 for (const id of ['f-site', 'f-genre', 'f-sort']) $(id).onchange = () => discover();
@@ -269,14 +324,16 @@ $('more').onclick = () => discover(true);
 /* ---------- free sites ---------- */
 function renderSources(filter = 'every') {
   const list = SOURCES.filter(s => filter === 'every' || s.kind === filter || s.lang === filter);
-  $('source-list').replaceChildren(...list.map(s => h('article', { className: 'source' },
+  const cards = list.map(s => h('article', { className: 'source' },
     h('h3', {}, s.name),
     h('p', { className: 'meta' }, h('span', { className: 'badge' }, KINDS[s.kind]), ` ${s.lang}, by ${s.by}`),
     h('p', {}, s.note),
     h('div', { className: 'links' },
       s.here && button('Read here', () => $('pepper').scrollIntoView({ block: 'center' }), 'main'),
-      s.id && button('Browse titles', () => { $('search').value = ''; $('f-genre').value = ''; $('f-site').value = s.id; discover(); go('discover'); scrollTo(0, 0); }),
-      link('Open site', s.url)))));
+      s.id && button('Browse titles', () => { $('search').value = ''; $('f-genre').value = ''; $('f-site').value = s.id; discover(); go('discover'); }),
+      link('Open site', s.url))));
+  $('source-list').replaceChildren(...cards);
+  if (!$('sources').hidden) deal(cards);
 }
 chips($('source-chips'), { every: 'All', English: 'English', Japanese: 'Japanese', all: 'All free', library: 'Library card' }, renderSources);
 $('find-form').onsubmit = e => {
@@ -285,6 +342,19 @@ $('find-form').onsubmit = e => {
   $('find-links').hidden = !title;
   $('find-links').replaceChildren(...siteSearches(title), button('Look up in Discover', () => { $('search').value = title; $('f-site').value = 'any'; discover(); go('discover'); }));
 };
+
+// "Add manga site" edits sites.json on disk. When this page gets focus again,
+// pick up the new list, unless something is open.
+const siteFile = () => fetch('sites.json', { cache: 'no-store' }).then(r => r.text());
+const sitesAtStart = siteFile().catch(() => null);
+addEventListener('focus', async () => {
+  try {
+    const [before, now] = await Promise.all([sitesAtStart, siteFile()]);
+    if (before === null || now === before || !$('reader').hidden || $('detail').open) return;
+    JSON.parse(now); // a half-edited file must not break the page
+    location.reload();
+  } catch { /* try again next time */ }
+});
 
 /* ---------- Pepper&Carrot, read in place ---------- */
 const langName = code => { try { const n = new Intl.DisplayNames(['en'], { type: 'language' }).of(code); return n === code ? null : n; } catch { return null; } };
@@ -417,6 +487,141 @@ addEventListener('drop', e => {
   addFiles(archives(files));
 });
 
+/* ---------- MyAnimeList ---------- */
+async function mal(job, extra) {
+  const answer = await chrome.runtime.sendMessage({ type: 'mal', job, ...extra });
+  if (answer?.error) throw new Error(answer.error);
+  return answer?.value;
+}
+// Run a job from a button, showing that it is working.
+const busy = (text, job) => async e => {
+  const b = e.currentTarget, label = b.textContent;
+  b.disabled = true; b.textContent = text;
+  try { await job(); } catch (err) { toast(err.message); }
+  b.disabled = false; b.textContent = label;
+};
+
+async function renderMal() {
+  const { mal: me, malWatching: list = [] } = await store.get(['mal', 'malWatching']);
+  $('mal-open').className = `quiet${me?.connected ? ' on' : ''}${me?.error ? ' problem' : ''}`;
+  $('mal-watching-wrap').hidden = !me?.connected || !list.length;
+  $('mal-watching').replaceChildren(...list.map(a => {
+    const card = poster(a.cover, a.title, null, () => chrome.tabs.create({ url: `https://www.crunchyroll.com/search?q=${encodeURIComponent(a.title)}` }));
+    card.append(h('p', { className: 'meta' }, `Episode ${a.seen}${a.total ? ` of ${a.total}` : ''}`), a.total ? bar(a.seen / a.total) : '');
+    card.title = 'Find on Crunchyroll';
+    return card;
+  }));
+  if ($('detail').open && $('detail').dataset.view === 'mal') showMal();
+}
+
+const fillBox = (box, ...kids) => box.replaceChildren(...kids.filter(Boolean));
+
+async function showMal() {
+  const { mal: me } = await store.get('mal');
+  const box = $('detail');
+  const typed = $('mal-id')?.value || '';
+  const close = button('Close', () => box.close());
+  const problem = me?.error && h('p', { className: 'problem-text' }, me.error);
+  box.dataset.view = 'mal';
+  if (me?.connected) {
+    fillBox(box, h('h2', { id: 'd-title' }, 'MyAnimeList'),
+      h('p', {}, 'Connected as ', link(me.name, `https://myanimelist.net/profile/${encodeURIComponent(me.name)}`, '')),
+      h('p', { className: 'meta' }, me.last ? `Last checked ${new Date(me.last).toLocaleString()}` : 'Not synced yet'),
+      problem,
+      h('label', { className: 'field' }, h('input', { type: 'checkbox', checked: me.auto, onchange: async e => store.set({ mal: { ...(await store.get('mal')).mal, auto: e.target.checked } }) }), 'Update MyAnimeList automatically'),
+      h('p', { className: 'meta' }, 'Tsuzuki only moves your list forward. It never lowers a count, removes a title or changes a score. Anime need a one-time match, on each show’s card.'),
+      h('div', { className: 'row' },
+        button('Sync now', busy('Syncing…', async () => { const r = await mal('sync'); toast(r.sent ? `${plural(r.sent, 'title')} updated on MyAnimeList.` : 'Nothing new to send.'); }), 'main'),
+        button('Import my manga list', busy('Importing…', async () => {
+          const r = await mal('importManga');
+          toast(`${r.added} added, ${r.updated} updated.${r.missing ? ` ${r.missing} could not be found on AniList.` : ''}`);
+        })),
+        button('Disconnect', async () => { if (confirm('Disconnect MyAnimeList? Your list there and your history here both stay as they are.')) await mal('disconnect').catch(e => toast(e.message)); }, 'quiet'),
+        close));
+  } else {
+    const redirect = chrome.identity.getRedirectURL();
+    const id = h('input', { id: 'mal-id', value: typed, placeholder: 'Client ID', ariaLabel: 'Client ID', autocomplete: 'off', spellcheck: false });
+    fillBox(box, h('h2', { id: 'd-title' }, 'Connect MyAnimeList'),
+      h('p', {}, 'Finished episodes and chapters will be added to your MyAnimeList automatically. You sign in on MyAnimeList itself, so Tsuzuki never sees your password.'),
+      problem,
+      h('ol', { className: 'steps' },
+        h('li', {}, 'Sign in to MyAnimeList and open its page for creating an app ID. You only do this once.',
+          h('div', { className: 'row' }, link('Open the page', 'https://myanimelist.net/apiconfig/create'))),
+        h('li', {}, 'Choose “other” as the App Type, and paste this as the App Redirect URL. Fill in the rest as you like.',
+          h('div', { className: 'row' }, h('code', {}, redirect), button('Copy', async e => { const b = e.currentTarget; await navigator.clipboard.writeText(redirect); b.textContent = 'Copied'; }))),
+        h('li', {}, 'Submit it, then copy the Client ID it gives you and paste it here.',
+          h('div', { className: 'row' }, id, button('Connect', busy('Waiting for sign-in…', async () => { await mal('connect', { clientId: id.value }); toast('MyAnimeList connected.'); }), 'main')))),
+      h('div', { className: 'row' }, close));
+  }
+  if (!box.open) box.showModal();
+}
+$('mal-open').onclick = showMal;
+$('detail').addEventListener('close', () => { delete $('detail').dataset.view; });
+
+// One line per season on a show's card: what it is matched to, or a button.
+const linkKey = e => `link:${e.seriesId}|${e.season}`;
+function malLines(eps, all) {
+  const seasons = Object.values(Object.groupBy(eps, linkKey));
+  return seasons.map(list => {
+    const match = all[linkKey(list[0])];
+    const name = seasons.length > 1 ? `${list[0].season || 'This season'}: ` : '';
+    return h('div', { className: 'mal-line' }, match
+      ? [h('span', {}, `${name}matched to `, link(match.title, `https://myanimelist.net/anime/${+match.mal}`, '')), button('Change', () => showMatch(list, match), 'quiet')]
+      : [name && h('span', {}, name), button('Match on MyAnimeList', () => showMatch(list))]);
+  });
+}
+
+function showMatch(eps, match) {
+  const box = $('detail');
+  const { series, season } = eps[0];
+  const lowest = Math.min(...eps.map(e => e.number ?? 1));
+  const seen = Math.max(0, ...eps.filter(e => e.done).map(e => Math.floor(e.number ?? 1)));
+  // A season name like "Season 1" says little, but "Entertainment District Arc" helps.
+  const guess = /^season 1\b|^$/i.test(season) || season === series ? series : season.includes(series) ? season : `${series} ${season}`;
+  const input = h('input', { type: 'search', value: guess.replace(/\s*\([^)]*dub[^)]*\)/i, ''), ariaLabel: 'Anime title' });
+  const first = h('input', { type: 'number', min: 1, value: match?.first ?? 1, ariaLabel: 'Crunchyroll number of episode 1' });
+  const list = h('div', { className: 'matches' });
+  let turn = 0;
+  const look = async () => {
+    const mine = ++turn;
+    list.replaceChildren(empty('Searching…'));
+    let rows;
+    try {
+      let found = await findAnime(input.value.trim());
+      if (!found.length && input.value !== series) found = await findAnime(series);
+      rows = found.map(a => h('div', { className: 'match' }, img(a.cover, 'cover'),
+        h('div', {}, h('h3', {}, a.title), h('p', { className: 'meta' }, [a.romaji !== a.title && a.romaji, a.format?.replace('_', ' '), a.year, a.episodes && plural(a.episodes, 'episode')].filter(Boolean).join(', '))),
+        button('Use this', async e => {
+          const start = Math.max(1, Math.floor(+first.value) || 1);
+          if (seen && seen < start) return toast(`You have finished episode ${seen}, so the first episode can't be ${start}.`);
+          const now = seen - start + 1;
+          if (a.episodes && now > a.episodes) return toast(`You are on episode ${now}, but this entry has only ${a.episodes}. Change the first episode number, or pick another entry.`);
+          sfx(e.currentTarget, 'ピタッ');
+          await store.set({ [linkKey(eps[0])]: { mal: a.mal, title: a.title, episodes: a.episodes, first: start } });
+          box.close();
+          toast(`${series} matched to ${a.title}.`);
+        }, 'main')));
+    } catch (e) { rows = [empty(e.message)]; }
+    if (mine === turn) list.replaceChildren(...(rows.length ? rows : [empty('Nothing found. Try another title.')]));
+  };
+  fillBox(box, h('h2', { id: 'd-title' }, 'Match on MyAnimeList'),
+    h('p', { className: 'meta' }, `${series}${season ? `, ${season}` : ''}. ${seen ? `Finished up to episode ${seen}.` : 'No finished episodes yet.'}`),
+    h('form', { className: 'row', onsubmit: e => { e.preventDefault(); look(); } }, input, h('button', {}, 'Search')),
+    h('label', { className: 'field' }, 'Episode 1 of this season is number', first, 'on Crunchyroll'),
+    lowest > 1 && h('p', { className: 'meta' }, `Your first recorded episode is number ${lowest}. If Crunchyroll keeps counting from earlier seasons, enter the number this season starts at.`),
+    list,
+    h('div', { className: 'row' }, match && button('Remove match', async () => { await store.remove(linkKey(eps[0])); box.close(); }, 'quiet'), button('Close', () => box.close())));
+  if (!box.open) box.showModal();
+  look();
+}
+
+/* ---------- theme and ink ---------- */
+for (const name of ['theme', 'ink']) $('look').elements[name].value = document.documentElement.dataset[name];
+$('look').onchange = ({ target: { name, value } }) => {
+  localStorage.setItem(name, value);
+  morph(() => { document.documentElement.dataset[name] = value; }, 'fade');
+};
+
 /* ---------- backup ---------- */
 $('export').onclick = async () => {
   const data = Object.fromEntries(Object.entries(await store.get(null)).filter(([k]) => /^(ep:|manga:|mark:pc:)/.test(k)));
@@ -445,10 +650,11 @@ $('import-file').onchange = async e => {
 
 chrome.storage.onChanged.addListener(changes => {
   const keys = Object.keys(changes);
-  if (keys.some(k => k.startsWith('ep:'))) renderAnime();
+  if (keys.some(k => k.startsWith('ep:') || k.startsWith('link:') || k === 'mal')) renderAnime();
+  if (keys.some(k => k === 'mal' || k === 'malWatching')) renderMal();
   if (keys.some(k => k.startsWith('manga:'))) renderReading();
 });
 
-renderAnime(); renderReading(); renderShelves(); renderSources();
+renderAnime(); renderReading(); renderShelves(); renderSources(); renderMal();
 const asked = location.hash.slice(1);
-go(TABS.includes(asked) ? asked : asked === 'manga' ? 'library' : 'anime');
+showTab(TABS.includes(asked) ? asked : asked === 'manga' ? 'library' : 'anime');

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tsuzuki</title>
 <link rel="icon" href="icon.png">
+<script src="look.js"></script>
 <link rel="stylesheet" href="library.css">
 </head>
 <body data-tab="anime">
@@ -17,11 +18,27 @@
     <button data-go="sources">Free sites</button>
   </nav>
   <div class="tools">
+    <button class="quiet" id="mal-open">MyAnimeList</button>
+    <button class="quiet" popovertarget="look">Look</button>
     <button class="quiet" id="export">Back up</button>
     <button class="quiet" id="import">Restore</button>
     <input type="file" id="import-file" accept=".json" hidden>
   </div>
 </header>
+<form id="look" popover>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="auto"> Match system</label>
+    <label><input type="radio" name="theme" value="light"> Light</label>
+    <label><input type="radio" name="theme" value="dark"> Dark</label>
+  </fieldset>
+  <fieldset class="inks"><legend>Ink</legend>
+    <label data-ink="red"><input type="radio" name="ink" value="red"> Red</label>
+    <label data-ink="blue"><input type="radio" name="ink" value="blue"> Blue</label>
+    <label data-ink="green"><input type="radio" name="ink" value="green"> Green</label>
+    <label data-ink="violet"><input type="radio" name="ink" value="violet"> Violet</label>
+    <label data-ink="orange"><input type="radio" name="ink" value="orange"> Orange</label>
+  </fieldset>
+</form>
 
 <main id="anime" class="tab">
   <p class="stats" id="stats"></p>
@@ -29,6 +46,10 @@
     <input type="search" id="anime-filter" placeholder="Filter your shows" aria-label="Filter your shows">
   </div>
   <div id="shows" class="shows"></div>
+  <section id="mal-watching-wrap" hidden>
+    <h2>Watching on MyAnimeList</h2>
+    <div id="mal-watching" class="rail"></div>
+  </section>
 </main>
 
 <main id="library" class="tab" hidden>
@@ -76,6 +97,7 @@
       <option value="START_DATE_DESC">Newest</option>
     </select>
     <button class="main">Search</button>
+    <button type="button" id="surprise">Surprise me</button>
   </form>
   <section>
     <h2 id="results-title"></h2>
@@ -152,7 +174,7 @@
     <span id="r-count"></span>
   </div>
 </div>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" popover="manual"></div>
 <script type="module" src="library.js"></script>
 </body>
 </html>
